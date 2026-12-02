@@ -1962,15 +1962,15 @@
    "net_dq": -143766677.0
   },
   "KTLEV": {
-   "eps": 3.35,
+   "eps": 3.68,
    "book": 4.735,
    "currency": "TRY",
-   "div_yield": 1.54,
+   "div_yield": 1.41,
    "roe": 1.4139,
-   "mcap": 46830002176,
+   "mcap": 59290001408,
    "sector": "Financial Services",
    "industry": "Credit Services",
-   "fetched": "2026-11-24",
+   "fetched": "2026-12-02",
    "net_dq": null
   },
   "KUYAS": {
@@ -2343,5 +2343,5 @@
    "net_dq": -280790279.0
   }
  },
- "updated": "2026-12-01"
+ "updated": "2026-12-02"
 }
