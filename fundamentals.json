@@ -1095,12 +1095,12 @@
    "eps": 4.92,
    "book": 43.108,
    "currency": "TRY",
-   "div_yield": 1.95,
+   "div_yield": 1.82,
    "roe": 0.10467,
-   "mcap": 35856814080,
+   "mcap": 38164058112,
    "sector": "Basic Materials",
    "industry": "Building Materials",
-   "fetched": "2026-12-08",
+   "fetched": "2026-12-16",
    "net_ttm": 4708804456.0,
    "equity": 40762920000.0,
    "capital": 945591000.0,
@@ -1965,12 +1965,12 @@
    "eps": 3.35,
    "book": 4.735,
    "currency": "TRY",
-   "div_yield": 1.03,
+   "div_yield": 0.87,
    "roe": 1.4139,
-   "mcap": 85120000000,
+   "mcap": 82600001536,
    "sector": "Financial Services",
    "industry": "Credit Services",
-   "fetched": "2026-12-09",
+   "fetched": "2026-12-16",
    "net_dq": null
   },
   "KUYAS": {
@@ -2343,5 +2343,5 @@
    "net_dq": -280790279.0
   }
  },
- "updated": "2026-12-15"
+ "updated": "2026-12-16"
 }
