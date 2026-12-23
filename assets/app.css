@@ -750,3 +750,98 @@ footer .fb .wm{color:#fff}
 @media(max-width:560px){#tabs button{padding-left:8px;padding-right:8px;font-size:12.5px}}
 .band+.sum{margin-top:22px}
 .sum .sumn p{text-align:left;margin:0}
+
+/* =========================================================================================
+   TASARIM 5 — sakin tema (23 Aralık 2026): koyu bant yok, gölge yok, kutu içinde kutu yok.
+   Renk yalnızca günlük değişimde ve AL/SAT etiketinde; kalan her şey tek mürekkep rengi.
+   ========================================================================================= */
+:root:not([data-theme="dark"]){
+  --bg:#f7f8f9;--bg2:#eff1f3;--surface:#fff;--surface2:#f2f4f5;--card:#fff;--card2:#f7f8f9;
+  --ink:#252b33;--ink2:#48515c;--muted:#68727e;--line:#e8ebee;--line2:#d8dde2;
+  --accent:#3b62a8;--accent2:#3b62a8;--al:#2c7a58;--al-bg:#eaf3ee;--sat:#ae4a4c;--sat-bg:#f7eded;--tut:#806126;--tut-bg:#f5f1e8;
+  --strat:#2c7a58;--bench:#3b62a8;--cash:#7b8794;--uni:#7a6a9c;--gold:#a88538;--usdc:#a8647f;--e20:#7b9bcf;--e50:#c69a6c;--e200:#9a8bb5;--shadow:none}
+:root[data-theme="dark"]{
+  --bg:#15191f;--bg2:#1a1f26;--surface:#1b2027;--surface2:#222831;--card:#1b2027;--card2:#222831;
+  --ink:#d9dee5;--ink2:#b3bbc6;--muted:#8d97a4;--line:#272e37;--line2:#363f4a;
+  --accent:#8fb0e6;--accent2:#8fb0e6;--al:#74b896;--al-bg:#1f2e28;--sat:#d98c8c;--sat-bg:#332425;--tut:#cdb27a;--tut-bg:#2e2a20;
+  --strat:#74b896;--bench:#8fb0e6;--cash:#8d97a4;--uni:#ab9dcb;--gold:#cbab64;--usdc:#cf95ab;--e20:#7b9bcf;--e50:#c69a6c;--e200:#a698c4;--shadow:none}
+:root:not([data-theme="dark"]) :is(nav#top,.band,footer){--bg:#f7f8f9;--surface:#fff;--surface2:#f2f4f5;--card:#fff;--ink:#252b33;--ink2:#48515c;--muted:#68727e;
+  --line:#e8ebee;--line2:#d8dde2;--accent:#3b62a8;--al:#2c7a58;--sat:#ae4a4c;--tut:#806126;color-scheme:light}
+:root[data-theme="dark"] :is(nav#top,.band,footer){--bg:#15191f;--surface:#1b2027;--surface2:#222831;--card:#1b2027;--ink:#d9dee5;--ink2:#b3bbc6;--muted:#8d97a4;
+  --line:#272e37;--line2:#363f4a;--accent:#8fb0e6;--al:#74b896;--sat:#d98c8c;--tut:#cdb27a}
+.wrap{max-width:960px}
+body{font-size:15px}
+.band,footer{box-shadow:none;clip-path:none;background:none}
+.ph.band{padding:36px 0 18px}
+.ph.band h1{color:var(--ink);font-size:26px;font-weight:650}
+.band.ov{padding-bottom:18px}.lift{margin-top:0!important}
+.brand,.wm,footer .fb .wm{color:var(--ink)}.brand .mark{display:none}.wm{font-weight:650}
+nav .links a,.mnav a{color:var(--muted);font-weight:500}
+nav .links a:hover,nav .links a.on,.mnav a.on{color:var(--ink)}
+nav .help,nav .help:hover{color:var(--muted);border-color:transparent;background:transparent}
+.dot{background:var(--muted);width:6px;height:6px}.live{font-weight:500;letter-spacing:0}
+.subnav.band{background:var(--bg);padding:0 0 10px;border-bottom:1px solid var(--line)}
+.subnav.band a{color:var(--muted);border:0;border-radius:0;padding:6px 0;margin-right:20px;font-weight:500}
+.subnav.band a:hover{color:var(--ink)}
+.subnav.band a.on{color:var(--ink);background:none;box-shadow:inset 0 -2px 0 var(--accent)}
+.band .seg{background:var(--surface)}.band .seg button{color:var(--muted)}
+.tabs button,.seg button{font-weight:500}
+:is(.tabs,.seg,.band .seg) button.on{background:var(--surface2);color:var(--ink);font-weight:620}
+footer{margin-top:56px;border-top:1px solid var(--line);padding:26px 0 40px}
+footer a{color:var(--ink2)}footer a:hover{color:var(--accent)}
+footer,footer p{color:var(--muted)}
+/* Yazı: daha az kalın */
+h2,.sum h2{font-weight:620}h3.t,h3.sm{font-weight:600;font-size:15.5px}
+th{font-size:12px;letter-spacing:0;text-transform:none;font-weight:500;background:none}
+.sumn b{font-size:22px;font-weight:600}
+.mini td:first-child,.who .tk{font-weight:580}
+.mini td{padding:9px 4px}
+/* Ana tablo: simge, çubuk ve alt satırlar yok */
+.av,#sig .bar,#sig .chev,.vbar{display:none}
+#sig .state{display:none}
+.badge{border-color:transparent;font-weight:600;letter-spacing:0}
+.badge.TUT{background:var(--surface2);color:var(--muted)}
+.badge.strong{border-color:transparent}
+/* Renk yalnızca "Gün" sütununda; uzun dönemler nötr */
+.mtbl td:nth-child(n+4) :is(.pos,.neg),.itbl :is(.pos,.neg),.yr :is(.pos,.neg),.acc :is(.pos,.neg),.ptbl :is(.pos,.neg),.detail .per :is(.pos,.neg),.eco-cards :is(.pos,.neg),#dec :is(.pos,.neg),#val :is(.pos,.neg){color:inherit}
+/* Kutu içinde kutu yok */
+.eco-cards .card,.ipo-cards .card{border:0;background:none;padding:4px 0}
+.eco-cards .lb,.ipo-cards .lb{text-transform:none;letter-spacing:0;font-weight:500;font-size:13px}
+.eco-cards .bg,.ipo-cards .bg{font-size:21px;font-weight:600}
+.eco-cards{grid-template-columns:repeat(4,1fr)}
+@media(max-width:760px){.eco-cards{grid-template-columns:repeat(2,1fr)}}
+.calc-out div{border:0;background:var(--surface2)}
+.comp span{border:0;background:var(--surface2)}
+details.more{margin-top:10px}
+details.more>summary{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:15px 2px;font-weight:560}
+.faq details{background:none;border:0;border-top:1px solid var(--line);border-radius:0;margin:0}
+.step{border:0;background:none;padding:6px 0}.step .n{background:var(--surface2);color:var(--ink2)}
+/* Performans özeti tek tablo */
+.ptbl td:first-child,.ptbl th:first-child{text-align:left}
+.ptbl i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:9px}
+/* Takvim ve haberler: düz satır */
+.cal-it{border:0;border-top:1px solid var(--line);border-radius:0;background:none;margin:0;padding:11px 2px}
+.cal-it .k{width:104px;background:none;color:var(--muted);text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;padding:0;white-space:normal;border:0}
+.cal-it .tks a,.cal-it .tks span{border:0;background:none;padding:0;margin-right:6px;font-weight:500}
+.cal-day{margin-bottom:22px}
+.nw li{padding:12px 2px;align-items:baseline}.nw li a.tt{font-weight:500}
+.nw li .src{flex:none;font-size:12.5px;color:var(--muted)}
+.nw-h{text-transform:none;letter-spacing:0;font-weight:560}
+.cal-more{border:0;border-top:1px solid var(--line);border-radius:0;color:var(--accent);padding:13px}
+/* Sözlük: açılır liste */
+.gl{display:block}
+.gl details{border-top:1px solid var(--line)}
+.gl summary{cursor:pointer;padding:14px 2px;list-style:none;display:grid;grid-template-columns:210px 1fr;gap:4px 18px}
+.gl summary::-webkit-details-marker{display:none}
+.gl summary b{font-weight:580}.gl summary span{color:var(--muted);font-size:14px}
+.gl .term{display:grid;gap:10px;max-width:560px;padding:2px 2px 22px}
+.gl .term .use{border-left:0;padding-left:0}
+@media(max-width:600px){.gl summary{grid-template-columns:1fr}.nw li{flex-direction:column}.cal-it{flex-direction:column;gap:3px}.cal-it .k{width:auto}}
+.rv{opacity:1;transform:none;transition:none}
+.band .qm{border-color:var(--line2);color:var(--muted)}
+.ptbl{min-width:0;width:100%}.ptbl td:first-child{white-space:normal}
+#val th:nth-child(5),#val td:nth-child(5),#val th:nth-child(6),#val td:nth-child(6){display:none}
+#val td{padding-top:7px;padding-bottom:7px}
+@media(max-width:600px){#val{min-width:0}#val th:nth-child(2),#val td:nth-child(2),#val th:nth-child(8),#val td:nth-child(8){display:none}#val .who{max-width:140px}}
+#cheap{display:none}
+@media(max-width:600px){#val .who>div{min-width:0;overflow:hidden}#val .who .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#val td:nth-child(7) .nm{display:none}}

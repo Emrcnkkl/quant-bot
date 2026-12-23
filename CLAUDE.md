@@ -22,6 +22,9 @@ ve sonuçları statik bir web sayfasında gösteren bir bot. Şu an **Aşama 1**
 - **Panel sadeleşti** (aşağıdaki eski sayfa/menü tariflerinin yerine geçer): üst menü 4 sekme (Ana sayfa, Sinyaller, Piyasalar, Takvim), diğerleri
   yalnızca altbilgide (`NAV` 4. alan `"alt"`). Ana sayfa: model durumu, güçlü AL, 5 piyasa, 3 tarih. `sinyal.html`: 3 alt sekme; tablo AL ile açılır,
   RSI/zarar-kes/hedef hisse ayrıntısında; geçmiş, yıllık tablo, isabet kapalı bölümlerde. `sinyal.html#THYAO` hisseyi açar.
+- **Sakin tema** (`app.css` sonundaki "TASARIM 5", önceki tasarımları geçersiz kılar): koyu bant, gölge, simge ve mini grafik yok; kırmızı/yeşil yalnızca günlük
+  değişimde, özet getiride ve AL/SAT etiketinde. Yeni bölüm eklerken aynı kural: tek kutu, az kalın yazı, ayrıntı `details.more` içinde.
+  Piyasalar tek seferde tek grup (`#gtabs`), halka arz ve günün hisseleri kapalı; Takvim "Faiz ve enflasyon" ile açılır; Haberler 25'er 25'er; Sözlük açılır liste.
   Ortak durum metni `core.js` → `modelStatus()`, gecikme uyarısı `isLate()`.
 
 ## Panel (11 Kasım 2026'dan) — site artık bir ekonomi/finans paneli, sinyal botu onun bir bölümü

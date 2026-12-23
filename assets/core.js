@@ -91,7 +91,7 @@ const mkChg = (it, v) => v == null ? "–" : it.kind === "bp"
   ? `<span class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${v > 0 ? "+" : ""}${fmt(v, 2)} puan</span>` : pct(v, 2);
 function sparkSvg(vals, w = 300, h = 46) {
   const v = vals.filter(x => x != null); if (v.length < 2) return "";
-  const lo = Math.min(...v), hi = Math.max(...v), up = v[v.length - 1] >= v[0], col = up ? "var(--al)" : "var(--sat)";
+  const lo = Math.min(...v), hi = Math.max(...v), col = "var(--muted)";
   const pts = v.map((x, i) => `${(i / (v.length - 1) * w).toFixed(1)},${(h - 3 - (x - lo) / ((hi - lo) || 1) * (h - 6)).toFixed(1)}`);
   return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><path d="M0,${h} L${pts.join(" L")} L${w},${h}Z" fill="${col}" opacity=".10"/><path d="M${pts.join(" L")}" fill="none" stroke="${col}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
 }
@@ -100,14 +100,14 @@ function areaChart(box, days, vals, it) {
   const W = Math.max(300, box.clientWidth), H = W < 560 ? 220 : 300, L = 8, R = 64, T = 10, Bm = 24;
   const lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo) * .06 || 1;
   const x = i => L + i / (vals.length - 1) * (W - L - R), y = v => T + (1 - (v - lo + pad) / (hi - lo + 2 * pad)) * (H - T - Bm);
-  const up = vals[vals.length - 1] >= vals[0], col = up ? "var(--al)" : "var(--sat)";
+  const col = "var(--accent)";
   const pts = vals.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" L");
   const ticks = [lo, (lo + hi) / 2, hi].map(v => `<text x="${W - R + 8}" y="${y(v) + 4}" font-size="11" fill="var(--muted)">${fmt(v, it.dec)}</text><line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/>`).join("");
   const span = days[days.length - 1] - days[0], step = Math.max(1, Math.floor(vals.length / 5));
   const xl = days.map((d, i) => i % step ? "" : `<text x="${x(i)}" y="${H - 6}" font-size="11" fill="var(--muted)" text-anchor="middle">${dayToDate(d).toLocaleDateString("tr-TR", span > 800 ? {year: "numeric"} : {month: "short", year: "2-digit"})}</text>`).join("");
   box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${ticks}${xl}
-    <path d="M${x(0)},${H - Bm} L${pts} L${x(vals.length - 1)},${H - Bm}Z" fill="${col}" opacity=".10"/>
-    <path d="M${pts}" fill="none" stroke="${col}" stroke-width="2"/>
+    <path d="M${x(0)},${H - Bm} L${pts} L${x(vals.length - 1)},${H - Bm}Z" fill="${col}" opacity=".05"/>
+    <path d="M${pts}" fill="none" stroke="${col}" stroke-width="1.8"/>
     <line id="hx" y1="${T}" y2="${H - Bm}" stroke="var(--line2)" visibility="hidden"/><circle id="hc" r="4" fill="${col}" visibility="hidden"/></svg><div class="tip" id="htip"></div>`;
   const svg = box.querySelector("svg"), tip = box.querySelector(".tip");
   svg.onmousemove = svg.ontouchmove = ev => {

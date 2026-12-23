@@ -16,7 +16,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="tr_TR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b1324">
+<meta name="theme-color" content="#f7f8f9">
 <link rel="icon" type="image/png" sizes="512x512" href="img/icon-512.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -32,13 +32,12 @@
   <div class="eco-cards lift" id="ecocards"></div>
 
   <div class="card chartcard"><h3 class="t">Faiz ve enflasyon</h3><p class="st">TCMB politika faizi ile yıllık enflasyon (TÜFE). Faiz enflasyonun üstündeyse <b>reel faiz</b> pozitiftir: faizdeki para enflasyona karşı değer kazanır.</p><div id="lg1"></div><div id="ch1"></div></div>
-  <div class="two" style="margin-top:0">
+  <details class="more" id="kur"><summary>Dolar, euro ve dolar bazında borsa</summary><div class="two" style="margin-top:0">
     <div class="card chartcard"><h3 class="t">Dolar ve euro</h3><p class="st">Ay sonu kuru (₺) · logaritmik ölçek: eşit yükseklik = eşit yüzde değişim</p><div id="lg2"></div><div id="ch2"></div></div>
     <div class="card chartcard"><h3 class="t">Borsa dolar bazında</h3><p class="st" id="xust">BIST 100'ün dolar karşılığı</p><div id="lg3"></div><div id="ch3"></div></div>
-  </div>
+  </div></details>
 
-  <section id="hesap" style="padding-top:12px">
-    <h2>Enflasyon hesaplayıcı</h2>
+  <details class="more" id="hesap"><summary>Enflasyon hesaplayıcı</summary><div>
     <p class="lead">Geçmişteki bir tutarın bugünkü karşılığı ve o para dolarda, altında, borsada ya da faizde dursaydı ne olurdu?</p>
     <div class="card chartcard">
       <div class="calc"><label>Tutar (₺)<input id="camt" type="number" min="1" step="any" value="1000" inputmode="decimal"></label>
@@ -46,12 +45,12 @@
       <div class="calc-out" id="cout"></div>
       <p class="muted small" style="margin:12px 0 0">Enflasyon: TÜİK TÜFE (aylık değişimlerden). Faiz: TCMB politika faizinin aylık bileşiği (mevduat faizi genelde biraz farklıdır, stopaj düşülmedi). Borsa: BIST 100 endeksi, temettüler hariç. Altın: gram altın (ons × dolar kuru). Geçmiş getiri geleceğin garantisi değildir.</p>
     </div>
-  </section>
+  </div></details>
 
-  <div class="two">
+  <details class="more"><summary>Son faiz kararları ve aylık enflasyon</summary><div class="two">
     <div class="card"><h3 class="t">Son faiz kararları</h3><p class="st">TCMB Para Politikası Kurulu</p><table class="mini" id="dec"></table></div>
     <div class="card"><h3 class="t">Son 12 ay enflasyon</h3><p class="st">TÜİK · aylık ve yıllık değişim</p><table class="mini" id="cpi"></table></div>
-  </div>
+  </div></details>
 
   <footer id="foot"></footer>
 </main>
@@ -82,10 +81,8 @@ function cards() {
   $("#ecocards").innerHTML = [
     ["Politika faizi", `%${fmt(s.policy, 1)}`, lastDec ? `${trDate(lastDec.date)} kararı: ${lastDec.chg > 0 ? "+" : ""}${fmt(lastDec.chg, 2)} puan` : ""],
     ["Yıllık enflasyon", `%${fmt(s.cpi, 1)}`, `${monthName(s.cpi_month)} · bir yıl önce %${fmt(at("cpi", 12), 1)}`],
-    ["Aylık enflasyon", `%${fmt(s.cpi_mom, 2)}`, `${monthName(s.cpi_month)} · yıllığa çevrilirse %${fmt((Math.pow(1 + s.cpi_mom / 100, 12) - 1) * 100, 0)}`],
     ["Reel faiz", `<span class="${s.real > 0 ? "pos" : "neg"}">%${fmt(s.real, 1)}</span>`, s.real > 0 ? "faiz enflasyonun üstünde" : "faiz enflasyonun altında"],
-    ["Dolar / TL", fmt(at("usd", 0), 2) + " ₺", `son 12 ayda ${pct(usdY, 1)}`],
-    ["Borsa dolar bazında", "$" + fmt(at("xu100_usd", 0), 0), `BIST 100 · son 12 ayda ${pct(xuY, 1)}`]].map(([l, b, s_]) =>
+    ["Dolar / TL", fmt(at("usd", 0), 2) + " ₺", `son 12 ayda ${pct(usdY, 1)}`]].map(([l, b, s_]) =>
     `<div class="card"><div class="lb">${l}</div><div class="bg">${b}</div><div class="sm">${s_}</div></div>`).join("");
   $("#dec").innerHTML = E.decisions.slice(0, 10).map(d => `<tr><td style="width:auto">${trDate(d.date)}</td><td class="r">%${fmt(d.rate, 2)}</td><td>${d.chg > 0 ? `<span class="neg">+${fmt(d.chg, 2)}</span>` : `<span class="pos">${fmt(d.chg, 2)}</span>`}</td></tr>`).join("");
   const rows = []; for (let i = n - 1; i >= 0 && rows.length < 12; i--) if (m.cpi[i] != null) rows.push(i);
@@ -121,6 +118,8 @@ function calc() {
 })();
 $("#rng").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; years = +b.dataset.y;
   document.querySelectorAll("#rng button").forEach(x => x.classList.toggle("on", x === b)); draw(); });
+$("#kur").addEventListener("toggle", () => E && draw());   // kapalıyken genişlik 0: açılınca yeniden çiz
+if (location.hash === "#hesap") $("#hesap").open = true;
 let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => E && draw(), 150); });
 </script>
 </body>

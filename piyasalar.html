@@ -16,7 +16,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="tr_TR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b1324">
+<meta name="theme-color" content="#f7f8f9">
 <link rel="icon" type="image/png" sizes="512x512" href="img/icon-512.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -29,14 +29,13 @@
 <main class="wrap">
   <div class="ph band ov"><div><h1>Piyasalar</h1><div class="sub" id="asof">Yükleniyor…</div></div></div>
   <div class="card detail lift" id="detail"></div>
+  <div class="toolbar" style="margin-top:22px"><div class="tabs" id="gtabs"></div></div>
   <div id="groups"></div>
-  <section id="bist" style="padding-top:20px">
-    <h2>Borsa İstanbul'da gün</h2>
+  <details class="more" id="bist" style="margin-top:28px"><summary>Borsa İstanbul'da gün: yükselenler, düşenler</summary><div>
     <p class="lead" id="bistlead">Tüm hisseler, Borsa İstanbul'un resmî günlük bülteninden.</p>
     <div id="bistall"></div>
-  </section>
-  <section id="halkaarz" style="padding-top:28px">
-    <h2>Halka arzlar</h2>
+  </div></details>
+  <details class="more" id="halkaarz"><summary>Halka arzlar</summary><div>
     <p class="lead" id="ipoasof">Yükleniyor…</p>
     <div class="ipo-cards" id="ipocards"></div>
     <div class="toolbar"><div class="tabs" id="iper"></div><input type="search" id="iq" placeholder="Hisse ara (ör. QUICK)"></div>
@@ -45,11 +44,10 @@
     <ul>
       <li><b>Liste:</b> Borsa İstanbul'un resmî günlük bülteninde ilk kez görünen hisseler (son 2 yıl). Pazar değiştiren ya da kod değiştiren birkaç hisse de listeye girebilir.</li>
       <li><b>İlk fiyat:</b> Hissenin borsadaki ilk işlem günündeki açılış fiyatıdır; <b>halka arz fiyatı değildir</b>. Halka arzdan pay alanların getirisi genelde bundan yüksektir, çünkü çoğu hisse ilk güne tavanla başlar.</li>
-      <li><b>Tavan serisi:</b> İkinci işlem gününden itibaren üst üste kaç gün tavan (yaklaşık %10 yükseliş) yapıldığı. İlk gün sayılmaz, çünkü halka arz fiyatı bilinmediğinden ilk günün tavan olup olmadığı kesin anlaşılamıyor; çoğu hisse ilk güne zaten tavanla başlar.</li>
       <li><b>BIST 100'e göre:</b> Aynı dönemde BIST 100 endeksine göre fark (puan).</li>
       <li>Fiyatlar bedelsiz sermaye artırımlarına göre düzeltilmiştir. Bilgi amaçlıdır, yatırım tavsiyesi değildir.</li>
     </ul></div></details>
-  </section>
+  </div></details>
 
   <footer id="foot"></footer>
 </main>
@@ -57,7 +55,7 @@
 <script src="assets/core.js"></script>
 <script>
 chrome("piyasalar");
-let M = null, sel = "XU100.IS", range = "1y";
+let M = null, sel = "XU100.IS", range = "1y", grp = 0;
 const RANGES = [["3m", "3 ay"], ["1y", "1 yıl"], ["5y", "5 yıl"]];
 function series(it) {
   if (range === "5y") return [it.long.d, it.long.c];
@@ -67,19 +65,19 @@ function series(it) {
 function renderDetail() {
   const it = mkFind(M, sel) || M.groups[0].items[0]; sel = it.sym;
   $("#detail").innerHTML = `<div class="top"><div><div class="small muted">${it.name}</div><div class="v">${mkVal(it)}</div>
-      <div class="small">${mkChg(it, it.chg)} bugün · 1 hafta ${mkChg(it, it.chg1w)} · 1 ay ${mkChg(it, it.chg1m)} · yıl başı ${mkChg(it, it.chgytd)} · 1 yıl ${mkChg(it, it.chg1y)}</div>
-      <div class="small muted">1 yıllık aralık: ${mkVal(it, it.lo1y)} – ${mkVal(it, it.hi1y)} · son veri ${trDate(it.date)}</div></div>
+      <div class="small">${mkChg(it, it.chg)} bugün <span class="muted per">· 1 ay ${mkChg(it, it.chg1m)} · yıl başı ${mkChg(it, it.chgytd)} · 1 yıl ${mkChg(it, it.chg1y)}</span></div>
+</div>
       <div class="seg" id="rng">${RANGES.map(([k, l]) => `<button data-r="${k}" class="${k === range ? "on" : ""}">${l}</button>`).join("")}</div></div>
     <div class="ch" id="dch"></div>`;
   const [d, c] = series(it); areaChart($("#dch"), d, c, it);
   document.querySelectorAll("tr.mrow").forEach(r => r.classList.toggle("sel", r.dataset.s === sel));
 }
-function renderGroups() {
-  $("#groups").innerHTML = M.groups.map(g => `<h3 class="sm">${g.title}</h3><div class="tbl" style="margin-bottom:8px"><table class="mtbl">
-    <thead><tr><th style="text-align:left">Gösterge</th><th>Son</th><th>Gün</th><th class="h-sm">1 hafta</th><th class="h-sm">1 ay</th><th>Yıl başı</th><th class="h-sm">1 yıl</th><th class="h-sm">3 ay</th></tr></thead>
-    <tbody>${g.items.map(it => `<tr class="mrow" data-s="${it.sym}"><td style="text-align:left;font-weight:600">${it.name}</td><td>${mkVal(it)}</td><td>${mkChg(it, it.chg)}</td>
-      <td class="h-sm">${mkChg(it, it.chg1w)}</td><td class="h-sm">${mkChg(it, it.chg1m)}</td><td>${mkChg(it, it.chgytd)}</td><td class="h-sm">${mkChg(it, it.chg1y)}</td>
-      <td class="sp h-sm">${sparkSvg(it.spark, 110, 28)}</td></tr>`).join("")}</tbody></table></div>`).join("");
+function renderGroups() {   // tek seferde tek grup: sekmeyle seçilir
+  $("#gtabs").innerHTML = M.groups.map((g, i) => `<button data-g="${i}" class="${i === grp ? "on" : ""}">${g.title}</button>`).join("");
+  $("#groups").innerHTML = `<div class="tbl"><table class="mtbl">
+    <thead><tr><th style="text-align:left">Gösterge</th><th>Son</th><th>Gün</th><th class="h-sm">1 ay</th><th>Yıl başı</th></tr></thead>
+    <tbody>${M.groups[grp].items.map(it => `<tr class="mrow" data-s="${it.sym}"><td style="text-align:left">${it.name}</td><td>${mkVal(it)}</td><td>${mkChg(it, it.chg)}</td>
+      <td class="h-sm">${mkChg(it, it.chg1m)}</td><td>${mkChg(it, it.chgytd)}</td></tr>`).join("")}</tbody></table></div>`;
 }
 function renderBist() {
   const b = M.bist; if (!b) { $("#bistall").innerHTML = `<p class="muted">Günün kapanış bülteni henüz yayımlanmadı.</p>`; return; }
@@ -98,15 +96,18 @@ function renderBist() {
   M = await loadJSON("markets.json");
   if (!M) { $("#asof").textContent = "Piyasa verisi hazırlanıyor; birkaç dakika içinde burada görünecek."; return; }
   const g = new Date(M.generated_at.replace(/(\+\d\d)(\d\d)$/, "$1:$2"));
-  $("#asof").textContent = `Son güncelleme ${g.toLocaleString("tr-TR", {day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul"})} · gün içinde yarım saatte bir yenilenir · fiyatlar 15 dakikaya kadar gecikmeli olabilir`;
+  $("#asof").textContent = `Son güncelleme ${g.toLocaleString("tr-TR", {day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul"})} · 15 dakikaya kadar gecikmeli`;
   $("#livetxt").textContent = g.toLocaleTimeString("tr-TR", {hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul"});
   const h = decodeURIComponent(location.hash.slice(1));
   if (h && mkFind(M, h)) sel = h;
+  grp = Math.max(0, M.groups.findIndex(g => g.items.some(i => i.sym === sel)));
   renderGroups(); renderDetail(); renderBist();
-  if (h === "bist" || h === "halkaarz") $("#" + h).scrollIntoView();   // halka arz bağlantısı: veriler yerleşince yeniden kaydır
+  if (h === "bist" || h === "halkaarz") { $("#" + h).open = true; $("#" + h).scrollIntoView(); }   // halka arz bağlantısı: veriler yerleşince yeniden kaydır
   reveal("#groups > *, #bist > *, footer > *");
 })();
 document.addEventListener("click", e => {
+  const g = e.target.closest("#gtabs button");
+  if (g) { grp = +g.dataset.g; sel = M.groups[grp].items[0].sym; renderGroups(); renderDetail(); return; }
   const r = e.target.closest("tr.mrow");
   if (r) { sel = r.dataset.s; history.replaceState(null, "", "#" + encodeURIComponent(sel)); renderDetail(); $("#detail").scrollIntoView({behavior: "smooth", block: "center"}); return; }
   const b = e.target.closest("#rng button");
@@ -114,8 +115,7 @@ document.addEventListener("click", e => {
 });
 /* Halka arzlar (sayfanın en altı) */
 let I = null, iper = "12", isort = ["first_day", -1];
-const COLS = [["t", "Hisse", 1], ["first_day", "İlk işlem", -1], ["first_open", "İlk fiyat", -1, "h-sm"], ["last", "Son", -1], ["ret", "Getiri", -1],
-  ["vs_bist", "BIST 100'e göre", -1, "h-sm"], ["peak", "Zirve", -1, "h-sm"], ["from_peak", "Zirveden", -1, "h-sm"], ["tavan", "Tavan serisi", -1], ["spark", "Grafik", 0, "h-sm"]];
+const COLS = [["t", "Hisse", 1], ["first_day", "İlk işlem", -1], ["last", "Son", -1], ["ret", "Getiri", -1], ["vs_bist", "BIST 100'e göre", -1, "h-sm"]];
 function renderIpo() {
   const st = I.stats || {};
   $("#ipocards").innerHTML = [
@@ -132,10 +132,8 @@ function renderIpo() {
   rows.sort((a, b) => (a[k] == null) - (b[k] == null) || (a[k] > b[k] ? d : a[k] < b[k] ? -d : 0));
   $("#itbl").innerHTML = `<thead><tr>${COLS.map(([c, l, , cl]) => `<th data-k="${c}" class="${cl || ""}" style="${c === "t" ? "text-align:left" : ""}">${l}${c === k ? (d > 0 ? " ▲" : " ▼") : ""}</th>`).join("")}</tr></thead><tbody>` +
     rows.map(x => `<tr><td style="text-align:left">${who(x.t, esc(x.name))}</td><td>${new Date(x.first_day + "T00:00:00").toLocaleDateString("tr-TR", {day: "numeric", month: "short", year: "2-digit"})}</td>
-      <td class="h-sm">${fmt(x.first_open, 2)}</td><td>${fmt(x.last, 2)} ${x.chg != null ? `<span class="small">${pct(x.chg, 1)}</span>` : ""}</td><td>${pct(x.ret, 1)}</td>
-      <td class="h-sm">${x.vs_bist != null ? `<span class="${x.vs_bist > 0 ? "pos" : "neg"}">${x.vs_bist > 0 ? "+" : ""}${fmt(x.vs_bist, 1)}</span>` : "–"}</td>
-      <td class="h-sm">${pct(x.peak, 0)}</td><td class="h-sm">${pct(x.from_peak, 0)}</td><td>${x.tavan ? `<span class="tv">${x.tavan}</span>` : "–"}</td>
-      <td class="sp h-sm">${sparkSvg(x.spark, 96, 26)}</td></tr>`).join("") + `</tbody>`;
+      <td>${fmt(x.last, 2)}</td><td>${pct(x.ret, 1)}</td>
+      <td class="h-sm">${x.vs_bist != null ? `<span class="${x.vs_bist > 0 ? "pos" : "neg"}">${x.vs_bist > 0 ? "+" : ""}${fmt(x.vs_bist, 1)}</span>` : "–"}</td></tr>`).join("") + `</tbody>`;
   if (!rows.length) $("#itbl").innerHTML += `<tbody><tr><td colspan="10" class="muted">Bu dönemde kayıt yok.</td></tr></tbody>`;
 }
 (async () => {
@@ -144,7 +142,7 @@ function renderIpo() {
   const g = new Date(I.generated_at.replace(/(\+\d\d)(\d\d)$/, "$1:$2"));
   $("#ipoasof").textContent = `Borsa İstanbul'da son 2 yılda işlem görmeye başlayan ${I.items.length} hisse · son güncelleme ${g.toLocaleString("tr-TR", {day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul"})}`;
   renderIpo(); reveal(".ipo-cards > *");
-  if (location.hash === "#halkaarz") $("#halkaarz").scrollIntoView();
+  if (location.hash === "#halkaarz") { $("#halkaarz").open = true; $("#halkaarz").scrollIntoView(); }
 })();
 $("#iper").addEventListener("click", e => { if (e.target.dataset.p) { iper = e.target.dataset.p; renderIpo(); } });
 $("#iq").addEventListener("input", () => I && renderIpo());

@@ -16,7 +16,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="tr_TR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b1324">
+<meta name="theme-color" content="#f7f8f9">
 <link rel="icon" type="image/png" sizes="512x512" href="img/icon-512.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -81,7 +81,7 @@
       <div class="seg" id="perseg"><button data-p="full" class="on">Tüm dönem</button><button data-p="oos">Son dönem (test)</button></div>
       <span class="muted small" id="perdesc"></span>
     </div>
-    <div class="stats" id="stats"></div>
+    <div class="tbl" style="margin-top:14px"><table class="ptbl" id="stats"></table></div>
 
     <details class="more"><summary>Yıl yıl getiri</summary><div>
     <div class="tbl"><table class="yr" id="yearly"></table></div>
@@ -193,7 +193,7 @@ let hFilter = "inAL", hDays = 10, unit = "tl", LIVE = null;
 const SER = [["strategy", "Model portföy", "var(--strat)", "", 2.6], ["benchmark", "BIST30 endeksi", "var(--bench)", "", 2],
   ["gold", "Gram altın", "var(--gold)", "", 1.8], ["usd", "Dolar", "var(--usdc)", "4 3", 1.5],
   ["cash", "Faiz", "var(--cash)", "6 4", 1.8], ["universe", "Büyük 100 al-bekle", "var(--uni)", "2 3", 1.5]];
-const hidden = new Set(["universe", "usd"]);
+const hidden = new Set(["universe", "usd", "gold"]);
 // Birimler: TL (nominal), enflasyondan arındırılmış (2006 TL'si) ve dolar
 const UNIT = {tl: "", real: " (enflasyondan arındırılmış)", usd: " (dolar bazında)"};
 const cv = (p, k) => p[k] == null ? null : unit === "real" ? p[k] / p.cpi : unit === "usd" ? (p.usd ? p[k] / p.usd : null) : p[k];
@@ -286,6 +286,7 @@ function renderSignals() {
     return main + `<tr class="detail"><td colspan="5"><div class="dw">
       <div class="sc" id="sc-${x.ticker}"><div class="muted small">Grafik yükleniyor…</div></div>
       ${p ? `<div class="posbox">Model bu hisseyi <b>${trDate(p.entry_date)}</b> tarihinde <b>${fmt(p.entry_price)}</b> fiyatından aldı · ${p.days} gündür elde · şu an ${pct(p.pnl_pct, 2)} · zarar-kes ${fmt(p.stop)}</div>` : ""}
+      ${x.value_score != null ? `<div class="small muted">Ucuzluk ${x.value_score}/100${x.growth_score != null ? ` · kâr büyümesi ${x.growth_score}/100` : ""} · puan 5 günde ${trend >= 0 ? "+" : "−"}${fmt(Math.abs(trend), 0)}</div>` : ""}
       <h4>Neden ${x.signal}?</h4><ul>${x.reasons.map(r => `<li>${r}</li>`).join("")}</ul>
       <h4>Puanın dağılımı <span class="muted small" style="font-weight:400">(toplam ${x.score > 0 ? "+" : ""}${fmt(x.score, 0)})</span></h4>
       <div class="comp">${Object.entries(x.components).map(([k, v]) => `<span>${COMP[k]} <b class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${v > 0 ? "+" : ""}${fmt(v, 1)}</b></span>`).join("")}</div>
@@ -327,7 +328,7 @@ function renderValuation() {
       <th data-k="roe" title="Özsermaye kârlılığı: kâr / özsermaye">Kârlılık</th>
       <th data-k="score" title="0–100: sektörüne göre ucuzluk (F/K ve PD/DD sıralamasının ortalaması)">Ucuzluk</th>
       <th data-k="signal">Sinyal</th></tr></thead><tbody>` +
-    rows.map(i => `<tr><td>${who(i.ticker, i.name)}</td><td style="text-align:left;white-space:normal">${i.sector}<span class="nm">sektör F/K ${fmt(med[i.sector]?.pe, 1)} · PD/DD ${fmt(med[i.sector]?.pb, 2)}</span></td>
+    rows.map(i => `<tr><td>${who(i.ticker, i.name)}</td><td style="text-align:left;white-space:normal">${i.sector}</td>
       <td class="${i.loss ? "loss" : ""}" title="${i.period ? "Bilanço dönemi: " + i.period.replace("/", " / ") + " (son 12 ay kâr)" : "Kaynak: Yahoo Finance"}">${i.pe != null ? fmt(i.pe, 1) : i.loss ? "zarar" : "–"}</td><td>${fmt(i.pb, 2)}</td>
       <td>${i.div_yield ? "%" + fmt(i.div_yield, 1) : "–"}</td><td>${i.roe != null ? pct(i.roe, 0) : "–"}</td>
       <td>${bar(i.score)}${i.loss && i.score != null ? `<span class="nm" title="Zarar eden şirketin F/K'sı olmadığı için puan yalnızca PD/DD'den geliyor">yalnızca PD/DD</span>` : i.peer === "tümü" ? `<span class="nm" title="Sektöründe yeterli hisse olmadığı için 100 hissenin tümüyle kıyaslandı">tümüyle kıyas</span>` : ""}</td>
@@ -502,14 +503,8 @@ function renderStats() {
   const pick = (k, nom) => Ux ? (Ux[k] ? Ux[k][oos ? "oos" : "full"] : null) : nom;
   const sets = [["Model portföy", "var(--strat)", pick("strategy", oos ? P.oos : P.full)], ["BIST30 al-bekle", "var(--bench)", pick("benchmark", oos ? P.benchmark_oos : P.benchmark_full)], ["Büyük 100 hisse al-bekle", "var(--uni)", pick("universe", oos ? P.universe_oos : P.universe_full)], ["Gram altın", "var(--gold)", pick("gold", oos ? P.gold_oos : P.gold_full)], ["Dolar", "var(--usdc)", pick("dollar", oos ? P.dollar_oos : P.dollar_full)], ["Faiz", "var(--cash)", pick("cash", oos ? P.cash_oos : P.cash_full)]];
   $("#perdesc").textContent = (oos ? `${trDate(B.period.oos_start)} – ${trDate(B.period.end)}` : `${trDate(B.period.start)} – ${trDate(B.period.end)}`) + UNIT[unit];
-  $("#stats").innerHTML = sets.map(([n, c, m]) => !m ? "" : `<div class="stat" style="--c:${c}">
-    <div class="k"><i style="background:${c};color:${c}"></i>${n}</div>
-    <div class="v">${pct(m.total_return_pct, 0)}</div>
-    <dl>${unit === "tl" ? `<dt>100.000 ₺ →</dt><dd>${tl(START * (1 + m.total_return_pct / 100))}</dd>` : ""}
-      <dt>Yıllık ortalama</dt><dd>${pct(m.cagr_pct, 1)}</dd>
-      <dt title="Zirveden en derin düşüş">En büyük düşüş</dt><dd>${pct(m.max_drawdown_pct, 1)}</dd>
-      ${m.sharpe != null && unit === "tl" ? `<dt title="Faizin üzerinde, alınan risk başına getiri. 0'ın altı: faizden kötü">Risk/getiri (Sharpe)</dt><dd>${fmt(m.sharpe)}</dd>` : ""}</dl>
-  </div>`).join("");
+  $("#stats").innerHTML = `<thead><tr><th></th><th>Yıllık getiri</th><th title="Zirveden en derin düşüş">En büyük düşüş</th></tr></thead><tbody>` +
+    sets.map(([n, c, m]) => !m ? "" : `<tr><td><i style="background:${c}"></i>${n}</td><td>${pct(m.cagr_pct, 1)}</td><td>${pct(m.max_drawdown_pct, 0)}</td></tr>`).join("") + "</tbody>";
 }
 
 function renderYearly(rows0) {
@@ -565,13 +560,13 @@ function drawChart(c, oos) {
   const base = unit === "tl" ? "" : `<line x1="${L}" x2="${W - R}" y1="${y(1)}" y2="${y(1)}" stroke="var(--muted)" stroke-width="1"/><text x="${W - R - 4}" y="${y(1) - 6}" text-anchor="end">başlangıç alım gücü</text>`;
   box.innerHTML = `<svg width="${W}" height="${H}" style="display:block" role="img" aria-label="Portföy eğrisi">
     <defs>
-      <linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--strat)" stop-opacity=".28"/><stop offset="1" stop-color="var(--strat)" stop-opacity="0"/></linearGradient>
+      <linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--strat)" stop-opacity=".07"/><stop offset="1" stop-color="var(--strat)" stop-opacity="0"/></linearGradient>
       <filter id="gl" x="-5%" y="-20%" width="110%" height="140%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     </defs>
     ${ticks}${years}${Math.log(1) >= lo && Math.log(1) <= hi ? base : ""}
     <path d="${area}" fill="url(#ga)"/>
     ${oi > 0 ? `<rect x="${x(oi)}" y="${T}" width="${W - R - x(oi)}" height="${H - T - Bm}" fill="var(--accent)" opacity=".06"/><text x="${x(oi) + 8}" y="${T + 14}">test dönemi</text>` : ""}
-    ${shown.slice().reverse().map(([k, , col, dash, w]) => `<path d="${path(k)}" fill="none" stroke="${col}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ""}${k === "strategy" ? ' filter="url(#gl)"' : ""}/>`).join("")}
+    ${shown.slice().reverse().map(([k, , col, dash, w]) => `<path d="${path(k)}" fill="none" stroke="${col}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`).join("")}
     <line class="cur" x1="0" x2="0" y1="${T}" y2="${H - Bm}" stroke="var(--muted)" stroke-dasharray="2 3" visibility="hidden"/>
     <rect class="hit" x="${L}" y="${T}" width="${W - L - R}" height="${H - T - Bm}" fill="transparent"/>
   </svg><div class="tip"></div>`;
