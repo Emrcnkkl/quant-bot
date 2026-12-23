@@ -26,30 +26,28 @@
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="tr_TR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f7f8f9">
+<meta name="theme-color" content="#0b1324">
 <link rel="icon" type="image/png" sizes="512x512" href="img/icon-512.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/app.css">
 <script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
-<body>
+<body data-page="home">
 <nav id="top"></nav>
 
 <main class="wrap">
-  <div class="ph band"><div><h1>Bugün</h1><div class="sub" id="asof">Yükleniyor…</div></div></div>
-
-  <div class="card sum" id="sum">
-    <div><h2 id="s-title">Yükleniyor…</h2><p id="s-why"></p><p class="late" id="s-late" hidden></p></div>
-    <div class="sumn" id="s-live"></div>
+  <div class="hero band">
+    <h1 id="title">Hisseler yükleniyor</h1>
+    <div class="swarm" id="swarm"></div>
+    <div class="readout"><span id="read"></span><span class="key"><span><i style="background:var(--gunes)"></i>güçlü AL</span><span><i style="background:#34d399"></i>AL</span><span><i style="background:#4a5d80"></i>TUT</span><span style="margin:0"><i style="background:#e06a72"></i>SAT</span></span></div>
   </div>
-
-  <div class="two">
-    <div class="card"><h3 class="t">Güçlü AL <a href="sinyal.html">Tüm sinyaller →</a></h3><p class="muted small note cnt" id="s-count"></p><table class="mini" id="strong"></table></div>
-    <div class="card"><h3 class="t">Piyasalar <a href="piyasalar.html">Tümü →</a></h3><table class="mini" id="mk"></table></div>
+  <div class="duo">
+    <div><h2>Güçlü AL</h2><ul class="rows" id="strong"></ul><a class="more-l" href="sinyal.html">Bütün hisseler</a></div>
+    <div><h2>Piyasa</h2><ul class="rows" id="mk"></ul><a class="more-l" href="piyasalar.html">Bütün piyasalar</a></div>
   </div>
-  <div class="card next"><h3 class="t">Yaklaşan tarihler <a href="takvim.html">Takvim →</a></h3><ul class="evl" id="upcoming"></ul></div>
-  <p class="muted small note tgline">Sinyal değişiklikleri her akşam <a href="https://t.me/+T8qnrNlgQIwzNTJk" target="_blank" rel="noopener">Telegram kanalında</a>. Yatırım tavsiyesi değildir.</p>
+  <div class="race" id="race" hidden><h2 id="r-title"></h2><p id="r-why"></p><div class="chart" id="r-chart"></div></div>
+  <p class="dates" id="dates"></p>
 
   <footer id="foot"></footer>
 </main>
@@ -58,32 +56,33 @@
 <script>
 chrome("home");
 const HOME = ["XU100.IS", "USDTRY=X", "EURTRY=X", "GRAM", "BTC-USD"];
-const shortDay = iso => new Date(iso + "T00:00:00").toLocaleDateString("tr-TR", {day: "numeric", month: "short"});
+const longDay = iso => new Date(iso + "T00:00:00").toLocaleDateString("tr-TR", {day: "numeric", month: "long"});
+let S, L;
+function draw() {
+  if (S) swarm($("#swarm"), S.signals, x => {
+    $("#read").innerHTML = x ? `<b>${esc(x.name)}</b> ${fmt(x.close, 2)} ₺, puan ${x.score > 0 ? "+" : ""}${fmt(x.score, 0)}` : `${longDay(S.data_date)} kapanışı${isLate(S.data_date) ? " (güncelleme gecikti)" : ""}`;
+  });
+  if (L?.points?.length > 1) raceChart($("#r-chart"), L.points);
+}
 (async () => {
-  const [M, S, L, C] = await Promise.all(["markets.json", "signals.json", "live.json", "calendar.json"].map(loadJSON));
+  let M, C;
+  [M, S, L, C] = await Promise.all(["markets.json", "signals.json", "live.json", "calendar.json"].map(loadJSON));
   if (S) {
-    const m = modelStatus(S, L);
-    $("#asof").textContent = `${trDate(S.data_date)} kapanışı`;
-    $("#livetxt").textContent = shortDay(S.data_date).toLocaleUpperCase("tr-TR");
-    $("#s-title").textContent = m.title; $("#s-why").textContent = m.why;
-    if (isLate(S.data_date)) { $("#s-late").hidden = false; $("#s-late").textContent = "Bugünkü güncelleme gecikti; sinyaller önceki günlerden kalma olabilir."; }
+    $("#title").textContent = `Bugün ${S.counts.AL} hisse AL, ${S.counts.SAT} hisse SAT diyor.`;
     const st = S.signals.filter(x => x.strong).sort((a, b) => b.score - a.score);
-    $("#s-count").textContent = `${S.counts.AL} AL · ${S.counts.TUT} TUT · ${S.counts.SAT} SAT`;
-    $("#strong").innerHTML = st.slice(0, 6).map(x => `<tr><td><a href="sinyal.html#${x.ticker}">${x.ticker}</a></td><td class="n">${esc(x.name)}</td><td class="r">${fmt(x.close, 2)}</td><td>${pct(x.change_pct, 1)}</td></tr>`).join("")
-      || `<tr><td class="n" style="width:auto;text-align:left">Bugün güçlü AL veren hisse yok.</td></tr>`;
-  } else $("#s-title").textContent = "Sinyal verisi yüklenemedi";
-  if (L?.points?.length) {
-    const a = L.points[0], z = L.points.at(-1);
-    $("#s-live").innerHTML = `<div><span>Model portföy</span><b>${pct((z.value / a.value - 1) * 100, 1)}</b></div><div><span>BIST30</span><b>${pct((z.bench / a.bench - 1) * 100, 1)}</b></div><p class="muted small note">${trDate(a.date)}'dan beri, sanal para${L.events?.length ? "" : " · henüz alım yok, getiri faizden"}</p>`;
-  }
+    $("#strong").innerHTML = st.slice(0, 5).map(x => `<li><a href="sinyal.html#${x.ticker}"><b>${x.ticker}</b><span>${fmt(x.close, 2)}</span><span>${pct(x.change_pct, 1)}</span></a></li>`).join("") || "<li>Bugün güçlü AL yok.</li>";
+    if (L?.points?.length > 1) { const m = modelStatus(S, L); $("#race").hidden = false; $("#r-title").textContent = m.title; $("#r-why").textContent = `${m.why} Sanal parayla izleniyor.`; }
+  } else $("#title").textContent = "Sinyaller yüklenemedi, sayfayı yenileyin.";
   if (M) $("#mk").innerHTML = HOME.map(s => mkFind(M, s)).filter(Boolean).map(it =>
-    `<tr><td style="width:auto"><a href="piyasalar.html#${encodeURIComponent(it.sym)}">${it.name}</a></td><td class="r" style="width:120px">${mkVal(it)}</td><td>${mkChg(it, it.chg)}</td></tr>`).join("");
+    `<li><a href="piyasalar.html#${encodeURIComponent(it.sym)}"><b>${it.name}</b><span>${mkVal(it)}</span><span>${it.kind === "bp" ? mkChg(it, it.chg) : pct(it.chg, 1)}</span></a></li>`).join("");
   if (C) {
-    const today = new Date().toISOString().slice(0, 10);   // tek tek bilanço son günleri Takvim sayfasında
-    $("#upcoming").innerHTML = C.events.filter(e => e.date >= today && !e.ticker && e.kind !== "kap").slice(0, 3)
-      .map(e => `<li><span class="d">${shortDay(e.date)}</span><span><b>${e.title}</b> <span class="muted">${e.detail}</span></span></li>`).join("") || "<li>Yakın tarihte kayıt yok.</li>";
+    const today = new Date().toISOString().slice(0, 10), nx = k => C.events.find(e => e.kind === k && e.date >= today);
+    const t = nx("tufe"), f = nx("ppk"), ev = [t && [t.date, "enflasyon"], f && [f.date, "faiz kararı"]].filter(Boolean).sort();
+    if (ev.length) $("#dates").innerHTML = "Sırada " + ev.map(([d, n]) => `${longDay(d)}: <b>${n}</b>`).join(", ") + ".";
   }
+  draw(); $("#swarm").onpointerleave?.();
 })();
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(draw, 150); });
 </script>
 </body>
 </html>

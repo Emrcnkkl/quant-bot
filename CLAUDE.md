@@ -19,13 +19,12 @@ ve sonuçları statik bir web sayfasında gösteren bir bot. Şu an **Aşama 1**
   ortalamanın 2 puan gerisinde (21 gün, örtüşen gözlem, küçük örneklem): canlıda avantaj kanıtı yok, zarar kanıtı da sayılmaz.
 - "Büyük 100 al-bekle" 2026'da −%47,6: veri hatası DEĞİL (RALYH 265→4, ODINE 634→48; resmî bültenle doğrulandı).
 - Test dönemi tam örneklem dışı değil: filtreler seçilirken 2021–26 sonuçlarına da bakıldı. Siteye "bakılmadan seçildi" yazma.
-- **Panel sadeleşti** (aşağıdaki eski sayfa/menü tariflerinin yerine geçer): üst menü 4 sekme (Ana sayfa, Sinyaller, Piyasalar, Takvim), diğerleri
-  yalnızca altbilgide (`NAV` 4. alan `"alt"`). Ana sayfa: model durumu, güçlü AL, 5 piyasa, 3 tarih. `sinyal.html`: 3 alt sekme; tablo AL ile açılır,
-  RSI/zarar-kes/hedef hisse ayrıntısında; geçmiş, yıllık tablo, isabet kapalı bölümlerde. `sinyal.html#THYAO` hisseyi açar.
-- **Sakin tema** (`app.css` sonundaki "TASARIM 5", önceki tasarımları geçersiz kılar): koyu bant, gölge, simge ve mini grafik yok; kırmızı/yeşil yalnızca günlük
-  değişimde, özet getiride ve AL/SAT etiketinde. Yeni bölüm eklerken aynı kural: tek kutu, az kalın yazı, ayrıntı `details.more` içinde.
-  Piyasalar tek seferde tek grup (`#gtabs`), halka arz ve günün hisseleri kapalı; Takvim "Faiz ve enflasyon" ile açılır; Haberler 25'er 25'er; Sözlük açılır liste.
-  Ortak durum metni `core.js` → `modelStatus()`, gecikme uyarısı `isLate()`.
+- **Panel yeniden tasarlandı** (aşağıdaki eski sayfa/menü/tema tariflerinin yerine geçer). Kullanıcının isteği: az kutu, az yazı, **koyu lacivert eski renkler**
+  (gri/soluk tema ve turkuaz denemesi beğenilmedi; bir daha önerme). `assets/app.css` sıfırdan yazıldı: lacivert bant + beyaz içerik, düğmeyle lacivert içerik.
+  Kural: kart, gölge, çerçeve yok; ayrım boşluk ve ince çizgiyle. Yeni bilgi eklerken önce bir şeyi çıkar; ayrıntı `details.more` içine.
+- Ana sayfa: `core.js` → `swarm()` (her top bir hisse, yeri puanı; tıklayınca `sinyal.html#KOD`), güçlü AL, 5 piyasa, `raceChart()` (canlı model ve BIST30), sıradaki tarihler.
+- Üst menü 4 sekme, diğerleri altbilgide (`NAV` 4. alan `"alt"`). Sinyaller: 3 alt sekme, tablo AL ile açılır, ayrıntı hisseye dokununca. Piyasalar tek grup (`#gtabs`).
+  Ortak durum metni `modelStatus()`, gecikme uyarısı `isLate()`.
 
 ## Panel (11 Kasım 2026'dan) — site artık bir ekonomi/finans paneli, sinyal botu onun bir bölümü
 - Ad: **piyasam** (11 Kasım 2026, kullanıcı seçti; küçük harf, logoda "piyasa" + gradyanlı "m"). "finansal.org" başkasına ait — KULLANMA.

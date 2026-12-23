@@ -30,9 +30,8 @@ function isLate(dataDate) {
 // Modelin bugünkü durumu, tek cümle (ana sayfa ve Sinyaller sayfası aynı metni kullanır)
 function modelStatus(S, L) {
   const n = L?.holdings?.length || 0, r = S.regime || {};
-  const title = n ? `Model ${n} hisse tutuyor` : r.blocking ? "Model şu an hisse almıyor" : "Model fırsat bekliyor";
-  const why = r.blocking ? `Reel faiz %${fmt(r.real_rate, 1)}, sınır %${fmt(r.filter_max, 0)}. Bu sınırın üstünde yeni alım yapılmaz, para faizde bekler.`
-    : `Reel faiz %${fmt(r.real_rate, 1)}, sınırın altında. Güçlü AL veren hisseler ertesi sabah açılışta alınır.`;
+  const title = n ? `Model ${n} hisse tutuyor.` : r.blocking ? "Model şu an hisse almıyor, parası faizde." : "Model fırsat bekliyor.";
+  const why = r.blocking ? `Faiz, enflasyonun ${fmt(r.real_rate, 1)} puan üstünde. Sınır ${fmt(r.filter_max, 0)} puan.` : "Güçlü AL veren hisseleri ertesi sabah alır.";
   return {title, why, on: !r.blocking};
 }
 // Hisse simgesi: koda göre sabit bir renk tonu
@@ -47,37 +46,24 @@ function countUp(el, to, fmtFn, ms = 1100) {
 }
 
 function chrome(active) {
-  const brand = `<span class="wm">${SITE.name[0]}<span class="gtext">${SITE.name[1]}</span></span>`;
+  const brand = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5Z" fill="#3b82f6"/><path d="m2 12 10 5 10-5" stroke="#3b82f6" stroke-width="2" stroke-linejoin="round" opacity=".7"/><path d="m2 16 10 5 10-5" stroke="#10b981" stroke-width="2" stroke-linejoin="round"/></svg><span class="wm">${SITE.name[0]}<i>${SITE.name[1]}</i></span>`;
   document.body.dataset.page = active;
   const link = ([h, t, k, f]) => `<a href="${h}" class="${[k === active ? "on" : "", f === "vurgu" ? "hl" : ""].join(" ").trim()}"${k === active ? ' aria-current="page"' : ""}${/^https?:/.test(h) ? ' target="_blank" rel="noopener"' : ""}>${t}</a>`;
   const top = NAV.filter(x => x[3] !== "alt" || x[2] === active).map(link).join("");
-  $("#top").innerHTML = `<div class="wrap">
-    <a class="brand" href="index.html"><span class="mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5Z" fill="#3b82f6"/><path d="m2 12 10 5 10-5" stroke="#3b82f6" stroke-width="2" stroke-linejoin="round" opacity=".7"/><path d="m2 16 10 5 10-5" stroke="#10b981" stroke-width="2" stroke-linejoin="round"/></svg></span>${brand}</a>
-    <div class="links">${top}</div>
-    <span class="live" title="Piyasa verisi gün içinde yarım saatte bir, sinyaller her iş günü kapanıştan sonra güncellenir"><span class="dot"></span><span class="t" id="livetxt">GÜNCEL</span></span>
-    <button class="help th" id="themebtn" type="button" title="Koyu / açık tema" aria-label="Koyu ya da açık temaya geç"></button>
-    <a class="help" href="sinyal.html#sss" title="Sık sorulan sorular">?</a>
-  </div>
-  <div class="mnav">${top}</div>`;
+  $("#top").innerHTML = `<div class="wrap"><a class="brand" href="index.html">${brand}</a><div class="links">${top}</div><button class="theme" id="themebtn" type="button"></button></div>
+  <div class="mnav">${top}</div><span id="livetxt" hidden></span>`;
   $("#top .mnav a.on")?.scrollIntoView({block: "nearest", inline: "center"});
   themeIcon(); $("#themebtn").onclick = () => {
-    const next = isDark() ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem("tema", next); } catch (e) { /* gizli sekme vb. */ }
-    themeIcon(); window.dispatchEvent(new Event("resize"));   // grafikler yeni renklerle yeniden çizilsin
+    document.documentElement.dataset.theme = isDark() ? "light" : "dark";
+    try { localStorage.setItem("tema", document.documentElement.dataset.theme); } catch (e) { /* gizli sekme vb. */ }
+    themeIcon();
   };
   const f = $("#foot");
-  if (f) f.innerHTML = `<div class="fb"><span class="brand" style="font-size:16px;margin:0">${brand}</span></div>
-    <p class="small">${NAV.map(([h, t]) => `<a href="${h}">${t}</a>`).join(" · ")} · <a href="${SITE.tg}" target="_blank" rel="noopener">Telegram kanalı</a></p>
-    <p id="disc">Bu sitedeki bilgiler yatırım tavsiyesi değildir. Veriler gecikmeli olabilir; kararlarınızı resmî kaynaklardan doğrulayın.</p>
-    <p id="meta"></p>`;
+  if (f) f.innerHTML = `<div class="fnav">${NAV.map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}<a href="${SITE.tg}" target="_blank" rel="noopener">Telegram</a></div>
+    <p id="disc">Yatırım tavsiyesi değildir. Veriler gecikmeli olabilir.</p><p id="meta"></p>`;
 }
-// Kaydırınca beliren öğeler
-function reveal(sel = "main section > *, footer > *") {
-  helpify();
-  const rio = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); rio.unobserve(en.target); } }), {rootMargin: "0px 0px -8% 0px"});
-  document.querySelectorAll(sel).forEach(el => { el.classList.add("rv"); rio.observe(el); });
-}
+// Sayfa çizilince uzun açıklamaları "?" düğmesine taşı (belirme efekti bilerek yok)
+function reveal() { helpify(); }
 
 // ---------------- Piyasa verisi yardımcıları (ana sayfa ve Piyasalar) ----------------
 const MK_EPOCH = Date.UTC(2000, 0, 1);
@@ -104,7 +90,7 @@ function areaChart(box, days, vals, it) {
   const pts = vals.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" L");
   const ticks = [lo, (lo + hi) / 2, hi].map(v => `<text x="${W - R + 8}" y="${y(v) + 4}" font-size="11" fill="var(--muted)">${fmt(v, it.dec)}</text><line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/>`).join("");
   const span = days[days.length - 1] - days[0], step = Math.max(1, Math.floor(vals.length / 5));
-  const xl = days.map((d, i) => i % step ? "" : `<text x="${x(i)}" y="${H - 6}" font-size="11" fill="var(--muted)" text-anchor="middle">${dayToDate(d).toLocaleDateString("tr-TR", span > 800 ? {year: "numeric"} : {month: "short", year: "2-digit"})}</text>`).join("");
+  const xl = days.map((d, i) => i % step || !i ? "" : `<text x="${x(i)}" y="${H - 6}" font-size="11" fill="var(--muted)" text-anchor="middle">${dayToDate(d).toLocaleDateString("tr-TR", span > 800 ? {year: "numeric"} : {month: "short", year: "2-digit"})}</text>`).join("");
   box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${ticks}${xl}
     <path d="M${x(0)},${H - Bm} L${pts} L${x(vals.length - 1)},${H - Bm}Z" fill="${col}" opacity=".05"/>
     <path d="M${pts}" fill="none" stroke="${col}" stroke-width="1.8"/>
@@ -144,7 +130,7 @@ function lineChart(box, x, series, o = {}) {
     `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${W - R + 6}" y="${Y(v) + 4}" font-size="11" fill="var(--muted)">${o.fmt ? o.fmt(v) : fmt(v, 0)}</text>`).join("");
   const zero = !o.log && lo < 0 && hi > 0 ? `<line x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line2)" stroke-dasharray="3 3"/>` : "";
   const step = Math.ceil(x.length / (W < 560 ? 5 : 9));
-  const xl = x.map((m, i) => i % step ? "" : `<text x="${X(i)}" y="${H - 6}" font-size="11" fill="var(--muted)" text-anchor="middle">${m.slice(0, 4)}</text>`).join("");
+  const xl = x.map((m, i) => i % step || !i ? "" : `<text x="${X(i)}" y="${H - 6}" font-size="11" fill="var(--muted)" text-anchor="middle">${m.slice(0, 4)}</text>`).join("");
   const paths = series.map(s => { let d = "", pen = false;
     s.vals.forEach((v, i) => { if (v == null || (o.log && v <= 0)) { pen = false; return; } d += `${pen ? "L" : "M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`; pen = true; });
     return `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.w || 2}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""} stroke-linejoin="round"/>`; }).join("");
@@ -162,14 +148,12 @@ function lineChart(box, x, series, o = {}) {
 }
 const legend = series => `<div class="lgd">${series.map(s => `<span><i style="background:${s.color}"></i>${s.name}</span>`).join("")}</div>`;
 
-// Tema: varsayılan karışık (koyu bant + açık içerik); html[data-theme="dark"] (localStorage "tema") içeriği de koyu yapar
+// Tema: varsayılan beyaz içerik; düğme içeriği de laciverte çevirir (localStorage "tema")
 const isDark = () => document.documentElement.dataset.theme === "dark";
 function themeIcon() {
-  const b = $("#themebtn"); if (!b) return;
-  b.innerHTML = isDark()
-    ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
-    : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>';
-  b.title = isDark() ? "Açık temaya geç" : "Koyu temaya geç";
+  const b = $("#themebtn");
+  b.innerHTML = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${isDark() ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>' : '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>'}</svg>`;
+  b.title = isDark() ? "Açık temaya geç" : "Koyu temaya geç"; b.setAttribute("aria-label", b.title);
 }
 
 // ---------------- "?" açıklamaları: uzun metinler sayfada değil, başlığın yanındaki ? düğmesinde ----------------
@@ -225,3 +209,48 @@ document.addEventListener("click", e => {
 }, true);
 document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".qbody").forEach(x => x.hidden = true); });
 addEventListener("scroll", () => { if (Date.now() - (window._qmOpened || 0) > 400) document.querySelectorAll(".qbody:not([hidden])").forEach(x => x.hidden = true); }, {passive: true});
+
+// ---------------- 100 hissenin resmi: her top bir hisse, yeri puanı (−100 … +100) ----------------
+// Geniş ekranda soldan sağa, telefonda aşağıdan yukarı güçlenir. AL'lar büyük ve adıyla yazılı.
+function swarm(box, signals, onHover) {
+  const W = Math.max(300, box.clientWidth), tall = W < 640, len = tall ? 430 : W, room = tall ? W : 330;
+  const nAL = signals.filter(x => x.signal === "AL").length;
+  const big = Math.min(tall ? 21 : 27, Math.sqrt(room * len * .1 / Math.max(nAL, 1)) * .9), small = tall ? 8 : 11.5;
+  const R = x => x.signal === "AL" ? big : small, sc = signals.map(x => x.score), lo = Math.min(...sc), hi = Math.max(...sc);
+  const pad = big + (tall ? 26 : 40), pos = v => small + 10 + (v - lo) / ((hi - lo) || 1) * (len - small - 10 - pad);
+  const lim = tall ? W / 2 - 1 : 170, put = [];
+  // Puanı kendi yerine en yakın boş noktaya koy: eksende kayma, yana açılmadan pahalı → sıra değil, küme oluşur
+  const spots = [];
+  for (let da = -60; da <= 60; da += 3) for (let b = -lim; b <= lim; b += 3) spots.push([da, b, da * da * 5 + b * b]);
+  spots.sort((p, q) => p[2] - q[2]);
+  [...signals].sort((a, b) => R(b) - R(a) || Math.abs(b.score) - Math.abs(a.score)).forEach(x => {
+    const r = R(x), a0 = pos(x.score);
+    const ok = spots.find(([da, b]) => { const a = a0 + da; return a > r && a < len - r && Math.abs(b) + r <= lim && put.every(q => (q.a - a) ** 2 + (q.b - b) ** 2 >= (q.r + r + 2.5) ** 2); });
+    put.push({x, a: a0 + (ok ? ok[0] : 0), b: ok ? ok[1] : 0, r});
+  });
+  const ext = Math.max(...put.map(q => Math.abs(q.b) + q.r)) + 4, H = tall ? len : 2 * ext + 34;
+  const col = x => x.strong ? "var(--gunes)" : x.signal === "AL" ? "#34d399" : x.signal === "TUT" ? "#4a5d80" : "#e06a72";
+  const dots = put.map(({x, a, b, r}) => {
+    const cx = tall ? W / 2 + b : a, cy = tall ? len - a : ext + b;
+    return `<a href="sinyal.html#${x.ticker}" data-t="${x.ticker}" aria-label="${x.ticker}: ${x.signal}, puan ${fmt(x.score, 0)}"${x.signal === "AL" ? "" : ' tabindex="-1"'}><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${col(x)}"/>${x.signal === "AL" && r > 17 ? `<text x="${cx.toFixed(1)}" y="${(cy + r * .15).toFixed(1)}" style="font-size:${(r * .43).toFixed(1)}px">${x.ticker}</text>` : ""}</a>`;
+  }).join("");
+  const ends = tall ? "" : `<text class="end" x="0" y="${H - 6}" style="text-anchor:start">zayıf</text><text class="end" x="${W}" y="${H - 6}" style="text-anchor:end">güçlü</text>`;
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H.toFixed(0)}" role="group" aria-label="Hisselerin puana göre dağılımı">${dots}${ends}</svg>`;
+  const by = Object.fromEntries(signals.map(x => [x.ticker, x]));
+  box.onpointerover = box.onfocusin = e => { const a = e.target.closest("a[data-t]"); if (a) onHover(by[a.dataset.t]); };
+  box.onpointerleave = () => onHover(null);
+}
+// Canlı portföy ile endeks: iki çizgi, uçlarında adları
+function raceChart(box, P) {
+  const W = Math.max(300, box.clientWidth), H = W < 560 ? 220 : 300, R = W < 560 ? 92 : 130, T = 16, B = 26;
+  const s = k => P.map(p => (p[k] / P[0][k] - 1) * 100), A = s("value"), Z = s("bench"), all = [...A, ...Z], lo = Math.min(...all), hi = Math.max(...all);
+  const x = i => i / (P.length - 1) * (W - R), y = v => T + (hi - v) / ((hi - lo) || 1) * (H - T - B);
+  const path = v => v.map((q, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(q).toFixed(1)}`).join("");
+  let ya = y(A.at(-1)), yz = y(Z.at(-1)); if (Math.abs(ya - yz) < 42) { const m = (ya + yz) / 2, d = ya <= yz ? 21 : -21; ya = m - d; yz = m + d; }
+  const end = (yy, v, n, c) => `<text x="${W - R + 14}" y="${yy}" style="font:750 21px var(--head);fill:${c}">${v > 0 ? "+" : "-"}${fmt(Math.abs(v), 1)}%</text><text x="${W - R + 14}" y="${yy + 17}" style="font-size:14px;fill:var(--ink)">${n}</text>`;
+  const d = iso => new Date(iso + "T00:00:00").toLocaleDateString("tr-TR", {day: "numeric", month: "long"});
+  box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Model ve BIST30 getirisi"><line x1="0" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line2)"/>
+    <path d="${path(Z)}" fill="none" stroke="var(--bench)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="${path(A)}" fill="none" stroke="var(--strat)" stroke-width="3" stroke-linecap="round"/>
+    ${end(ya, A.at(-1), "model", "var(--strat)")}${end(yz, Z.at(-1), "BIST30", "var(--bench)")}
+    <text x="0" y="${H - 4}">${d(P[0].date)}</text><text x="${W - R}" y="${H - 4}" text-anchor="end">${d(P.at(-1).date)}</text></svg>`;
+}

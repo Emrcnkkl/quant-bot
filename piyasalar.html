@@ -16,19 +16,19 @@
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="tr_TR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f7f8f9">
+<meta name="theme-color" content="#0b1324">
 <link rel="icon" type="image/png" sizes="512x512" href="img/icon-512.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/app.css">
 <script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
-<body>
+<body data-page="piyasalar">
 <nav id="top"></nav>
 
 <main class="wrap">
-  <div class="ph band ov"><div><h1>Piyasalar</h1><div class="sub" id="asof">Yükleniyor…</div></div></div>
-  <div class="card detail lift" id="detail"></div>
+  <div class="ph band"><div><h1>Piyasalar</h1><div class="sub" id="asof">Yükleniyor…</div></div></div>
+  <div class="detail" id="detail"></div>
   <div class="toolbar" style="margin-top:22px"><div class="tabs" id="gtabs"></div></div>
   <div id="groups"></div>
   <details class="more" id="bist" style="margin-top:28px"><summary>Borsa İstanbul'da gün: yükselenler, düşenler</summary><div>
@@ -40,7 +40,7 @@
     <div class="ipo-cards" id="ipocards"></div>
     <div class="toolbar"><div class="tabs" id="iper"></div><input type="search" id="iq" placeholder="Hisse ara (ör. QUICK)"></div>
     <div class="tbl"><table class="itbl" id="itbl"></table></div>
-    <details class="more" style="margin-top:18px"><summary>Bu tablo nasıl hesaplanıyor?</summary><div class="card small">
+    <details class="more" style="margin-top:18px"><summary>Bu tablo nasıl hesaplanıyor?</summary><div class="small">
     <ul>
       <li><b>Liste:</b> Borsa İstanbul'un resmî günlük bülteninde ilk kez görünen hisseler (son 2 yıl). Pazar değiştiren ya da kod değiştiren birkaç hisse de listeye girebilir.</li>
       <li><b>İlk fiyat:</b> Hissenin borsadaki ilk işlem günündeki açılış fiyatıdır; <b>halka arz fiyatı değildir</b>. Halka arzdan pay alanların getirisi genelde bundan yüksektir, çünkü çoğu hisse ilk güne tavanla başlar.</li>
@@ -64,7 +64,7 @@ function series(it) {
 }
 function renderDetail() {
   const it = mkFind(M, sel) || M.groups[0].items[0]; sel = it.sym;
-  $("#detail").innerHTML = `<div class="top"><div><div class="small muted">${it.name}</div><div class="v">${mkVal(it)}</div>
+  $("#detail").innerHTML = `<div class="top"><div><div class="nmx">${it.name}</div><div class="v">${mkVal(it)}</div>
       <div class="small">${mkChg(it, it.chg)} bugün <span class="muted per">· 1 ay ${mkChg(it, it.chg1m)} · yıl başı ${mkChg(it, it.chgytd)} · 1 yıl ${mkChg(it, it.chg1y)}</span></div>
 </div>
       <div class="seg" id="rng">${RANGES.map(([k, l]) => `<button data-r="${k}" class="${k === range ? "on" : ""}">${l}</button>`).join("")}</div></div>
@@ -85,12 +85,12 @@ function renderBist() {
   $("#bistlead").textContent = `${trDate(b.date)} kapanışı · ${b.total} hisse · toplam işlem hacmi ${fmt(b.vol_bn, 1)} milyar ₺ · kaynak: Borsa İstanbul günlük bülteni. Sıralamalarda günlük işlem hacmi 5 milyon ₺'nin altındaki hisseler yok.`;
   const row = x => `<tr><td>${x.t}</td><td class="n">${x.name}</td><td class="r">${fmt(x.close, 2)}</td><td class="r">${pct(x.chg, 2)}</td></tr>`;
   const rowv = x => `<tr><td>${x.t}</td><td class="n">${x.name}</td><td class="r">${fmt(x.vol_tl / 1000, 1)} mr ₺</td><td class="r">${pct(x.chg, 2)}</td></tr>`;
-  $("#bistall").innerHTML = `<div class="card" style="padding:18px 20px;margin-bottom:14px"><div class="small"><span class="pos">▲ ${b.adv} yükselen</span> · <span class="neg">▼ ${b.dec} düşen</span> · ${b.unch} değişmeyen</div>
+  $("#bistall").innerHTML = `<div ><div class="small"><span class="pos">▲ ${b.adv} yükselen</span> · <span class="neg">▼ ${b.dec} düşen</span> · ${b.unch} değişmeyen</div>
       <div class="breadth"><i style="width:${b.adv / tot * 100}%;background:var(--al)"></i><i style="width:${b.unch / tot * 100}%;background:var(--muted);opacity:.4"></i><i style="width:${b.dec / tot * 100}%;background:var(--sat)"></i></div></div>
     <div class="cols3">
-      <div class="card" style="padding:18px 20px"><h3 class="t">En çok yükselenler</h3><table class="mini">${b.gainers.map(row).join("")}</table></div>
-      <div class="card" style="padding:18px 20px"><h3 class="t">En çok düşenler</h3><table class="mini">${b.losers.map(row).join("")}</table></div>
-      <div class="card" style="padding:18px 20px"><h3 class="t">En çok işlem görenler</h3><table class="mini">${b.active.map(rowv).join("")}</table></div></div>`;
+      <div ><h3 class="t">En çok yükselenler</h3><table class="mini">${b.gainers.map(row).join("")}</table></div>
+      <div ><h3 class="t">En çok düşenler</h3><table class="mini">${b.losers.map(row).join("")}</table></div>
+      <div ><h3 class="t">En çok işlem görenler</h3><table class="mini">${b.active.map(rowv).join("")}</table></div></div>`;
 }
 (async () => {
   M = await loadJSON("markets.json");
@@ -123,7 +123,7 @@ function renderIpo() {
     ["Yükselenler", st.n12 ? `${st.up12} / ${st.n12}` : "–", "ilk işlem fiyatının üstünde"],
     ["Ortalama getiri", st.avg12 != null ? pct(st.avg12, 1) : "–", `ortanca ${st.med12 != null ? pct(st.med12, 1) : "–"} · ilk fiyata göre`],
     ["Endeksi geçen", st.n12 ? `${st.beat12} / ${st.n12}` : "–", "aynı dönemde BIST 100'den iyi"]].map(([l, b, s]) =>
-    `<div class="card"><div class="lb">${l}</div><div class="bg">${b}</div><div class="sm">${s}</div></div>`).join("");
+    `<div><div class="lb">${l}</div><div class="bg">${b}</div><div class="sm">${s}</div></div>`).join("");
   $("#iper").innerHTML = [["3", "Son 3 ay"], ["12", "Son 12 ay"], ["24", "Son 2 yıl"]].map(([k, l]) => `<button data-p="${k}" class="${k === iper ? "on" : ""}">${l}</button>`).join("");
   const from = new Date(); from.setMonth(from.getMonth() - +iper); const fs = from.toISOString().slice(0, 10);
   const q = $("#iq").value.trim().toLocaleUpperCase("tr-TR");

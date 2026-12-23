@@ -16,14 +16,14 @@
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="tr_TR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f7f8f9">
+<meta name="theme-color" content="#0b1324">
 <link rel="icon" type="image/png" sizes="512x512" href="img/icon-512.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/app.css">
 <script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
-<body>
+<body data-page="sinyal">
 <nav id="top"></nav>
 
 <main class="wrap">
@@ -32,9 +32,9 @@
   <div id="demo"></div>
   <!-- ===== SİNYALLER ===== -->
   <section id="bugun" style="padding-top:0">
-    <div class="card sum" id="status"></div>
+    <p class="status" id="status"></p>
     <span id="sinyaller"></span>
-    <div class="toolbar" style="margin-top:22px">
+    <div class="toolbar">
       <div class="tabs" id="tabs"></div>
       <input type="search" id="q" placeholder="Hisse ara (ör. THYAO)" aria-label="Hisse ara">
     </div>
@@ -42,12 +42,12 @@
       <table id="sig">
         <thead><tr>
           <th data-k="ticker">Hisse</th><th data-k="close">Fiyat</th><th data-k="change_pct">Gün</th>
-          <th data-k="signal">Sinyal</th><th data-k="score" title="−100 (çok zayıf) … +100 (çok güçlü)">Puan</th>
+          <th data-k="score" title="−100 (çok zayıf) … +100 (çok güçlü)">Sinyal ve puan</th>
         </tr></thead>
-        <tbody><tr><td colspan="5" class="muted">Yükleniyor…</td></tr></tbody>
+        <tbody><tr><td colspan="4" class="muted">Yükleniyor…</td></tr></tbody>
       </table>
     </div>
-    <p class="muted small note">Ayrıntı için hisseye dokunun. <b>★ Güçlü AL</b>: teknik görünümü güçlü, ucuz ve kârı büyüyen hisse; model yalnızca bunları alır. Yatırım tavsiyesi değildir.</p>
+    <p class="muted small note"><span class="star" style="margin:0 6px 0 0">★</span>Güçlü AL: hem yükseliyor hem ucuz, kârı da büyüyor.</p>
 
     <details class="more" id="gecmis">
       <summary>Son sinyal değişiklikleri</summary>
@@ -59,18 +59,17 @@
         <div class="tbl hist" id="hist"></div>
       </div>
     </details>
-    <p class="small note" style="margin-top:18px"><a href="#degerleme">Ucuzluk tablosu (F/K, PD/DD) →</a></p>
+    <p class="note"><a href="#degerleme">Ucuzluk tablosu</a></p>
   </section>
 
   <!-- ===== PERFORMANS ===== -->
   <section id="performans">
         <h2>Model geçmişte ne yapardı?</h2>
-    <p class="lead" id="btlead">Aynı kurallar 2006'dan bu yana geçmiş fiyatlara uygulanarak 100.000 ₺'lik bir portföy simüle edildi. Her dönemde o zamanın en büyük 100 hissesi kullanıldı; oynak hisselere daha küçük pay ayrıldı, sinyal yokken para faizde bekledi. Komisyon ve kayma maliyeti düşüldü. Gerçek işlem değildir.</p>
+    <p class="lead">2006'da 100.000 ₺ ile başlasaydı. Geçmiş veriyle hesaplandı, gerçek işlem değildir.</p><p class="lead" id="btlead" data-help>Her dönemde o zamanın en büyük 100 hissesi kullanıldı; oynak hisselere daha küçük pay ayrıldı, sinyal yokken para faizde bekledi. Komisyon ve kayma maliyeti düşüldü. Gerçek işlem değildir.</p>
 
-    <div class="card">
+    <div style="margin-top:26px">
       <div class="chart-head">
-        <h3>Portföy eğrisi</h3>
-        <div class="seg units" id="unitseg"><button data-u="tl" class="on">TL</button><button data-u="real" title="Enflasyondan arındırılmış: 2006 fiyatlarıyla alım gücü">Enflasyondan arındırılmış</button><button data-u="usd">Dolar</button></div>
+        <div class="seg units" id="unitseg"><button data-u="tl" class="on">TL</button><button data-u="real" title="Enflasyondan arındırılmış: 2006 fiyatlarıyla alım gücü">Enflasyon hariç</button><button data-u="usd">Dolar</button></div>
         <div class="legend tog" id="chartleg" title="Göstermek / gizlemek için dokunun"></div>
       </div>
       <div class="chartbox" id="chart"></div>
@@ -126,7 +125,7 @@
 
     <details class="more tech">
       <summary>Teknik ayrıntılar</summary>
-      <div class="card small">
+      <div class="small">
         <b>Puanın bileşenleri (toplam ±100)</b>
         <ul>
           <li><b>Trend (33):</b> Fiyat 200 günlük ortalamanın üstü/altı ±20 · ADX trend gücü ve yönü ±13</li>
@@ -190,7 +189,7 @@ chrome("sinyal");
 let S = null, B = null, filter = "AL", sortK = null, sortDir = 1, openRow = null, period = "full";
 let hFilter = "inAL", hDays = 10, unit = "tl", LIVE = null;
 // Grafikteki seriler: [anahtar, ad, renk, kesik çizgi, kalınlık]; gizlenenler lejanttan açılır
-const SER = [["strategy", "Model portföy", "var(--strat)", "", 2.6], ["benchmark", "BIST30 endeksi", "var(--bench)", "", 2],
+const SER = [["strategy", "Model portföy", "var(--strat)", "", 3.5], ["benchmark", "BIST30 endeksi", "var(--bench)", "", 2.6],
   ["gold", "Gram altın", "var(--gold)", "", 1.8], ["usd", "Dolar", "var(--usdc)", "4 3", 1.5],
   ["cash", "Faiz", "var(--cash)", "6 4", 1.8], ["universe", "Büyük 100 al-bekle", "var(--uni)", "2 3", 1.5]];
 const hidden = new Set(["universe", "usd", "gold"]);
@@ -217,12 +216,11 @@ async function load() {
 
 // ---------------- Durum ----------------
 function renderStatus() {
-  const m = modelStatus(S, LIVE), P = LIVE?.points || [], a = P[0], z = P.at(-1);
-  $("#phsub").textContent = `${trDate(S.data_date)} kapanışı · en büyük 100 hisse`;
+  const m = modelStatus(S, LIVE);
+  $("#phsub").textContent = `${trDate(S.data_date)} kapanışı`;
   $("#livetxt").textContent = new Date(S.data_date + "T00:00:00").toLocaleDateString("tr-TR", {day: "numeric", month: "short"}).toLocaleUpperCase("tr-TR");
-  const hold = (LIVE?.holdings || []).map(h => `<b>${h.ticker}</b> %${fmt(h.weight_pct, 1)}`).join(" · ");
-  $("#status").innerHTML = `<div><h2>${m.title}</h2><p>${m.why}</p>${hold ? `<p>Portföyde: ${hold}</p>` : ""}${isLate(S.data_date) ? `<p class="late">Bugünkü güncelleme gecikti; sinyaller önceki günlerden kalma olabilir.</p>` : ""}</div>` +
-    (a ? `<div class="sumn"><div><span>Model portföy</span><b>${pct((z.value / a.value - 1) * 100, 1)}</b></div><div><span>BIST30</span><b>${pct((z.bench / a.bench - 1) * 100, 1)}</b></div><p class="muted small note">${trDate(a.date)}'dan beri, sanal para${LIVE.events?.length ? "" : " · henüz alım yok, getiri faizden"}</p></div>` : "");
+  const hold = (LIVE?.holdings || []).map(h => h.ticker).join(", ");
+  $("#status").innerHTML = `<b>${m.title}</b> ${m.why}${hold ? ` Elindekiler: ${hold}.` : ""}${isLate(S.data_date) ? ` <span class="late">Bugünkü güncelleme gecikti.</span>` : ""}`;
   if (S.demo) $("#demo").innerHTML = `<div class="warn demo"><div><b>DEMO verisi:</b> Bu sayfa şu an gerçek olmayan, rastgele üretilmiş fiyatlarla çalışıyor.</div></div>`;
   $("#disc").innerHTML = `<b>Yasal uyarı:</b> ${S.disclaimer} Geçmiş performans gelecekteki sonuçların göstergesi değildir.`;
   $("#meta").textContent = `Sayfa güncellendi: ${new Date(S.generated_at).toLocaleString("tr-TR", {dateStyle: "medium", timeStyle: "short"})} · Fiyat: Yahoo Finance + Borsa İstanbul bülteni · Faiz ve enflasyon: TCMB`;
@@ -276,14 +274,13 @@ function renderSignals() {
     const trend = x.score - x.score_5d_ago;
     const open = openRow === x.ticker;
     const main = `<tr class="row${open ? " open" : ""}" data-t="${x.ticker}">
-      <td>${who(x.ticker, x.name, '<span class="chev">▶</span>')}</td>
+      <td><div class="who"><div><span class="tk">${x.ticker}${x.strong ? '<span class="star" title="Güçlü AL">★</span>' : ""}</span><span class="nm">${x.name}</span></div></div></td>
       <td>${fmt(x.close)}</td><td>${pct(x.change_pct, 2)}</td>
-      <td>${x.strong ? `<span class="badge AL strong" title="Güçlü AL: teknik olarak güçlü, ucuz (ucuzluk ${x.value_score}/100) ve kârı büyüyen (kâr büyümesi ${x.growth_score ?? "–"}/100). Model portföy yalnızca bunları alır."><span class="lg">GÜÇLÜ </span>AL</span>` : `<span class="badge ${x.signal}"${x.signal === "AL" && x.value_score != null ? ` title="AL, ama ucuzluk (${x.value_score}/100) ya da kâr büyümesi (${x.growth_score ?? "–"}/100) 50'nin altında; model portföy almaz"` : ""}>${x.signal}</span>`}<div class="state">${STATE[x.state] || (x.signal === "AL" && x.value_score != null ? `ucuzluk ${x.value_score}${x.growth_score != null ? ` · büyüme ${x.growth_score}` : ""}` : "")}</div></td>
-      <td>${scoreBar(x.score)}<div class="state">5 günde ${trend >= 0 ? "▲" : "▼"} ${fmt(Math.abs(trend), 0)}</div></td>
+      <td><span class="badge sc-p ${x.signal}">${x.signal} ${x.score > 0 ? "+" : x.score < 0 ? "−" : ""}${fmt(Math.abs(x.score), 0)}</span></td>
       </tr>`;
     if (!open) return main;
     const p = x.position;
-    return main + `<tr class="detail"><td colspan="5"><div class="dw">
+    return main + `<tr class="detail"><td colspan="4"><div class="dw">
       <div class="sc" id="sc-${x.ticker}"><div class="muted small">Grafik yükleniyor…</div></div>
       ${p ? `<div class="posbox">Model bu hisseyi <b>${trDate(p.entry_date)}</b> tarihinde <b>${fmt(p.entry_price)}</b> fiyatından aldı · ${p.days} gündür elde · şu an ${pct(p.pnl_pct, 2)} · zarar-kes ${fmt(p.stop)}</div>` : ""}
       ${x.value_score != null ? `<div class="small muted">Ucuzluk ${x.value_score}/100${x.growth_score != null ? ` · kâr büyümesi ${x.growth_score}/100` : ""} · puan 5 günde ${trend >= 0 ? "+" : "−"}${fmt(Math.abs(trend), 0)}</div>` : ""}
@@ -293,7 +290,7 @@ function renderSignals() {
       ${S.accuracy?.by_ticker?.[x.ticker] ? (a => `<div class="small" style="margin-top:8px;color:var(--ink2)">Bu hissede 2006'dan beri <b>${a.n}</b> AL sinyali: 1 ay sonra ortalama ${pct(a.avg21, 1)}, %${fmt(a.pos21, 0)}'inde fiyat yükseldi.</div>`)(S.accuracy.by_ticker[x.ticker]) : ""}
       <div class="small muted" style="margin-top:8px">RSI ${fmt(x.rsi, 0)} · ADX ${fmt(x.adx, 0)} · günlük oynaklık (ATR) %${fmt(x.atr_pct, 1)}${stop ? ` · zarar-kes ${fmt(stop)}` : ""}${x.target ? ` · hedef ${fmt(x.target)}` : ""}</div>
     </div></td></tr>`;
-  }).join("") || `<tr><td colspan="5" class="muted">Sonuç yok</td></tr>`;
+  }).join("") || `<tr><td colspan="4" class="muted">Sonuç yok</td></tr>`;
   fitDetail();
   if (openRow) loadStock(openRow);
 }
@@ -381,11 +378,8 @@ function renderHistory() {
       </div>`).join("") + `</div>`;
   }).join("") : `<div class="empty">Bu dönemde bu türde değişiklik yok.</div>`;
 }
-// Telefonda tablo yana kayabilir; detay alanını görünen genişliğe sabitle
-function fitDetail() {
-  const dw = document.querySelector("#sig .dw");
-  if (dw) dw.style.width = ($("#sig").parentElement.clientWidth - 32) + "px";
-}
+// Detay alanı artık tabloyla aynı genişlikte
+function fitDetail() {}
 
 // ---------------- Hisse detay grafiği ----------------
 const STOCK = {}, RANGES = [["3A", 63], ["6A", 126], ["1Y", 252], ["2Y", 500]];
@@ -560,7 +554,7 @@ function drawChart(c, oos) {
   const base = unit === "tl" ? "" : `<line x1="${L}" x2="${W - R}" y1="${y(1)}" y2="${y(1)}" stroke="var(--muted)" stroke-width="1"/><text x="${W - R - 4}" y="${y(1) - 6}" text-anchor="end">başlangıç alım gücü</text>`;
   box.innerHTML = `<svg width="${W}" height="${H}" style="display:block" role="img" aria-label="Portföy eğrisi">
     <defs>
-      <linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--strat)" stop-opacity=".07"/><stop offset="1" stop-color="var(--strat)" stop-opacity="0"/></linearGradient>
+      <linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--strat)" stop-opacity=".18"/><stop offset="1" stop-color="var(--strat)" stop-opacity="0"/></linearGradient>
       <filter id="gl" x="-5%" y="-20%" width="110%" height="140%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     </defs>
     ${ticks}${years}${Math.log(1) >= lo && Math.log(1) <= hi ? base : ""}
