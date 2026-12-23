@@ -1,4 +1,4 @@
-name: BIST50 sinyal botu
+name: BIST100 sinyal botu
 on:
   schedule:
     # Hafta içi her gün, seans kapanışından sonra (saatler UTC; TR = UTC+3).
@@ -7,6 +7,7 @@ on:
     - cron: "40 15 * * 1-5"   # 18:40 TR (asıl)
     - cron: "25 16 * * 1-5"   # 19:25 TR (yedek)
     - cron: "10 18 * * 1-5"   # 21:10 TR (yedek)
+    - cron: "15 3,4,5 * * 1-5"  # 06:15, 07:15, 08:15 TR (akşam görevleri gecikir/atlanırsa açılıştan önce telafi)
     # Panelin piyasa verisi (döviz, altın, borsalar…): seans boyunca yarım saatte bir, hafta sonu günde bir
     - cron: "15,45 6-15 * * 1-5"   # 09:15–18:45 TR
     - cron: "20 9 * * 0,6"         # hafta sonu 12:20 TR
@@ -65,25 +66,43 @@ jobs:
       - name: Bugünün verisi zaten var mı?
         id: check
         run: |
-          # Beklenen veri günü: saat 18:00'den (TR) önceyse bir önceki iş günü, sonraysa bugün (hafta sonu → cuma).
+          # Beklenen veri günü: saat 18:30'dan (TR) önceyse bir önceki iş günü, sonraysa bugün (hafta sonu → cuma).
           # GitHub zamanlanmış görevleri saatlerce geciktirebilir; gece yarısından sonra başlayan bir görev
           # henüz kapanmamış günün verisini beklememeli.
           expected=$(python3 - <<'EOF'
           from datetime import datetime, timedelta, timezone
           now = datetime.now(timezone(timedelta(hours=3)))
-          d = now.date() if now.hour >= 18 else now.date() - timedelta(days=1)
+          d = now.date() if (now.hour, now.minute) >= (18, 30) else now.date() - timedelta(days=1)
           while d.weekday() >= 5:
               d -= timedelta(days=1)
           print(d)
           EOF
           )
           have=$(python3 -c "import json;print(json.load(open('signals.json'))['data_date'])" 2>/dev/null || echo yok)
+          # Eksik gün telafisi: beklenen gün yayında değilse yarım saatlik panel görevi de botu çalıştırır
+          # (akşam görevi gecikmiş ya da sırada bekleyen görev iptal edilmiş olabilir). Resmî tatilde boşuna
+          # tekrar etmesin diye son denemeden bu yana en az 4 saat geçmiş olmalı.
+          catchup=$(EXPECTED="$expected" HAVE="$have" python3 - <<'EOF'
+          import json, os
+          from datetime import datetime, timezone
+          try:
+              gen = datetime.fromisoformat(json.load(open("signals.json"))["generated_at"])
+              old = (datetime.now(timezone.utc) - gen).total_seconds() > 4 * 3600
+          except Exception:
+              old = False
+          print("true" if old and os.environ["HAVE"] < os.environ["EXPECTED"] else "false")
+          EOF
+          )
           echo "Beklenen veri günü: $expected · yayındaki: $have · tetikleyen: ${{ github.event_name }}"
           echo "expected=$expected" >> "$GITHUB_OUTPUT"
           if [ "${{ github.event_name }}" = "push" ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
             echo "Sayfa değişikliği: bot çalıştırılmadan site yeniden yayınlanacak."
           elif [ "${{ github.event.schedule }}" = "15,45 6-15 * * 1-5" ] || [ "${{ github.event.schedule }}" = "20 9 * * 0,6" ]; then
+            if [ "$catchup" = "true" ]; then
+              echo "Eksik gün var ($have < $expected): panel göreviyle bot da çalıştırılıyor."
+              exit 0
+            fi
             echo "skip=true" >> "$GITHUB_OUTPUT"
             echo "panel=true" >> "$GITHUB_OUTPUT"
             echo "Yalnızca panelin piyasa verisi yenilenecek."
@@ -155,7 +174,7 @@ jobs:
           [ -z "$TOKEN" ] && exit 0
           curl -s -o /dev/null "https://api.telegram.org/bot$TOKEN/sendMessage" \
             --data-urlencode "chat_id=$CHAT" \
-            --data-urlencode "text=⚠️ BIST50 Sinyal: bugünkü güncelleme başarısız oldu. Site bir önceki günün verisini gösteriyor. Ayrıntı: $RUN_URL"
+            --data-urlencode "text=⚠️ BIST100 Sinyal: bugünkü güncelleme başarısız oldu. Site bir önceki günün verisini gösteriyor. Ayrıntı: $RUN_URL"
       - name: Bugünün verisi geldi mi?
         # Akşamki son deneme ya da elle çalıştırmadan sonra hâlâ beklenen günün verisi yoksa haber ver
         # (Yahoo geç kalmış olabilir ya da o gün resmi tatildir).
@@ -169,7 +188,7 @@ jobs:
           if [ "$have" \< "$EXPECTED" ] && [ -n "$TOKEN" ]; then
             curl -s -o /dev/null "https://api.telegram.org/bot$TOKEN/sendMessage" \
               --data-urlencode "chat_id=$CHAT" \
-              --data-urlencode "text=ℹ️ BIST50 Sinyal: $EXPECTED günü verisi henüz alınamadı (Yahoo gecikmesi ya da resmi tatil). Site $have verisini gösteriyor; bir sonraki çalıştırmada yeniden denenecek."
+              --data-urlencode "text=ℹ️ BIST100 Sinyal: $EXPECTED günü verisi henüz alınamadı (Yahoo gecikmesi ya da resmi tatil). Site $have verisini gösteriyor; bir sonraki çalıştırmada yeniden denenecek."
           fi
   deploy:
     needs: run
@@ -205,4 +224,4 @@ jobs:
           [ -z "$TOKEN" ] && exit 0
           curl -s -o /dev/null "https://api.telegram.org/bot$TOKEN/sendMessage" \
             --data-urlencode "chat_id=$CHAT" \
-            --data-urlencode "text=⚠️ BIST50 Sinyal: sinyaller hesaplandı ama site yayınlanamadı (Settings → Pages → Source 'GitHub Actions' olmalı). Ayrıntı: $RUN_URL"
+            --data-urlencode "text=⚠️ BIST100 Sinyal: sinyaller hesaplandı ama site yayınlanamadı (Settings → Pages → Source 'GitHub Actions' olmalı). Ayrıntı: $RUN_URL"

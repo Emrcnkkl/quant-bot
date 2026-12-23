@@ -733,3 +733,20 @@ footer .fb .wm{color:#fff}
 .rv.in{transform:none}
 @media(max-width:1120px){.subnav.band{top:100px}}
 @media(max-width:600px){.ph.band{padding:22px 0 20px}.band.ov{padding-bottom:58px}.lift{margin-top:-40px!important}}
+
+/* Sade özet kartı (ana sayfa ve Sinyaller) */
+.sum{display:flex;justify-content:space-between;align-items:center;gap:20px 40px;flex-wrap:wrap;padding:24px 26px}
+.sum>div:first-child{flex:1 1 340px}
+.sum h2{font-size:24px;margin:0 0 6px;letter-spacing:-.02em}
+.sum p{margin:0;color:var(--ink2);max-width:60ch}
+.sum .late{margin-top:8px;color:var(--tut);font-weight:600}
+.sumn{display:grid;grid-template-columns:auto auto;gap:4px 28px}
+.sumn div>span{display:block;font-size:13px;color:var(--muted)}
+.sumn b{font-size:26px;font-weight:720;font-variant-numeric:tabular-nums}
+.sumn p{grid-column:1/-1;font-size:12.5px;color:var(--muted)}
+.next{margin-top:14px;padding:20px 22px}
+.tgline{margin:18px 2px 0}
+.cnt{text-align:left;margin:0 0 8px}
+@media(max-width:560px){#tabs button{padding-left:8px;padding-right:8px;font-size:12.5px}}
+.band+.sum{margin-top:22px}
+.sum .sumn p{text-align:left;margin:0}

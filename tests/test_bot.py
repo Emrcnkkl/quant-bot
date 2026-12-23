@@ -381,5 +381,33 @@ class TestOtomatikAday(unittest.TestCase):
                 bot.OUT_DIR = old
 
 
+class TestYarimMum(unittest.TestCase):
+    """GitHub görevi gündüz çalışırsa seansı bitmemiş gün kapanış gibi kaydedilmemeli."""
+    def test_seans_surerken_bugun_atilir(self):
+        i = pd.to_datetime(["2026-12-09", "2026-12-10", "2026-12-11"])
+        data = {"A": pd.DataFrame({"Close": [1.0, 2.0, 3.0]}, index=i)}
+        gun = bot.drop_unfinished(data, pd.Timestamp("2026-12-11 11:02"))["A"]
+        self.assertEqual(str(gun.index[-1].date()), "2026-12-10")
+        aksam = bot.drop_unfinished(data, pd.Timestamp("2026-12-11 18:40"))["A"]
+        self.assertEqual(str(aksam.index[-1].date()), "2026-12-11")
+        gece = bot.drop_unfinished(data, pd.Timestamp("2026-12-12 01:52"))["A"]
+        self.assertEqual(str(gece.index[-1].date()), "2026-12-11")
+
+    def test_islem_gormeyen_hisse_uyari_degil(self):
+        i = pd.to_datetime(["2026-12-21", "2026-12-22"])
+        df = pd.DataFrame({"Close": [10.0, 10.1]}, index=i)
+        data = {"A": df, "B": df, "C": df, "D": df, "KAPALI": df.iloc[:1]}
+        old = dict(bot.LAST_BULLETINS)
+        bot.LAST_BULLETINS.clear()
+        bot.LAST_BULLETINS[i[-1]] = pd.DataFrame({"Close": [1.0] * 4}, index=list("ABCD"))
+        try:
+            q = bot.data_quality(data, list(data), df, 51.0, True)
+        finally:
+            bot.LAST_BULLETINS.clear()
+            bot.LAST_BULLETINS.update(old)
+        self.assertEqual(q["warnings"], [])
+        self.assertTrue(any("KAPALI" in n for n in q["notes"]))
+
+
 if __name__ == "__main__":
     unittest.main()

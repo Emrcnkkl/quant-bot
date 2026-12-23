@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BIST100 Sinyal · piyasam</title>
+<title>Sinyaller · piyasam</title>
 <meta name="description" content="Borsa İstanbul'un en büyük 100 hissesi için her iş günü güncellenen teknik analiz sinyalleri, 20 yıllık test ve canlı model portföy. Yatırım tavsiyesi değildir.">
 <!-- Paylaşım önizlemesi (WhatsApp, Telegram, X...) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="piyasam">
-<meta property="og:title" content="BIST100 Sinyal · piyasam">
+<meta property="og:title" content="Sinyaller · piyasam">
 <meta property="og:description" content="Borsa İstanbul'un en büyük 100 hissesi için her iş günü güncellenen teknik analiz sinyalleri, 20 yıllık test ve canlı model portföy. Yatırım tavsiyesi değildir.">
 <meta property="og:url" content="https://emrcnkkl.github.io/quant-bot/sinyal.html">
 <meta property="og:image" content="https://emrcnkkl.github.io/quant-bot/img/og.png">
@@ -27,86 +27,44 @@
 <nav id="top"></nav>
 
 <main class="wrap">
-  <div class="ph band"><div><h1>BIST100 Sinyal</h1><div class="sub" id="phsub">En büyük 100 hisse için günlük teknik puan, AL / TUT / SAT ve model portföy</div></div></div>
-  <div class="subnav band" id="subnav"><a href="#bugun">Bugün</a><a href="#sinyaller">Sinyaller</a><a href="#performans">Performans</a><a href="#degerleme">Değerleme</a><a href="#nasil">Nasıl çalışır</a></div>
+  <div class="ph band"><div><h1>Sinyaller</h1><div class="sub" id="phsub">Yükleniyor…</div></div></div>
+  <div class="subnav band" id="subnav"><a href="#bugun">Sinyaller</a><a href="#performans">Performans</a><a href="#nasil">Nasıl çalışır</a></div>
   <div id="demo"></div>
-  <div class="warn" id="warnbar">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-    <div><b>Yatırım tavsiyesi değildir.</b><span data-help hidden>Bu sayfa, kişisel durumunuzu bilmeden çalışan otomatik bir modelin geçmiş fiyatlara dayalı çıktılarını gösterir; kimseye al-sat önerisi değildir. Geçmiş performans geleceğin garantisi değildir.</span></div>
-  </div>
-
-  <!-- ===== BUGÜN ===== -->
-  <section id="bugun" style="padding-top:0">
-    <div class="card hero">
-      <div class="top"><span class="eyebrow">Model portföy · geriye dönük test</span></div>
-      <div class="big" id="h-big">—</div>
-      <div class="delta" id="h-delta"></div>
-      <div class="sub" id="h-sub">Yükleniyor…</div>
-      <div class="chips" id="h-chips"></div>
-    </div>
-
-    <div class="today" id="today"></div>
-    <div id="live"></div>
-    <div class="card tgcard">
-      <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.4 3.6 2.9 10.8c-1.2.5-1.2 1.3-.2 1.6l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8L22.8 5c.3-1.3-.5-1.9-1.4-1.4ZM8.6 13.6l9.6-6.1c.5-.3.9-.1.5.2l-8 7.3-.3 3.3-1.8-4.7Z"/></svg></div>
-      <div class="tx"><h4>Sinyaller telefonuna gelsin</h4><p>Bir hisse AL'a girdiğinde ya da çıktığında, model portföy alım-satım yaptığında Telegram kanalımız her akşam bildirim gönderir. Ücretsiz.</p></div>
-      <a class="btn-tg" href="https://t.me/+T8qnrNlgQIwzNTJk" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.4 3.6 2.9 10.8c-1.2.5-1.2 1.3-.2 1.6l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8L22.8 5c.3-1.3-.5-1.9-1.4-1.4ZM8.6 13.6l9.6-6.1c.5-.3.9-.1.5.2l-8 7.3-.3 3.3-1.8-4.7Z"/></svg> Kanala katıl</a>
-    </div>
-  </section>
-
   <!-- ===== SİNYALLER ===== -->
-  <section id="sinyaller">
-    <div class="kicker"><span class="gtext">01 · Sinyaller</span></div>
-    <h2>Bugünün sinyalleri</h2>
-    <p class="lead">Borsa İstanbul'un işlem hacmine göre en büyük 100 hissesi (her çeyrek güncellenir). Her hisseye 6 teknik göstergeye bakılarak −100 ile +100 arasında bir puan verilir. Puan yükseldikçe fiyat hareketi o kadar güçlü görünür. <b>Ayrıntı ve grafik için bir hisseye dokunun.</b></p>
-    <div id="filt"></div>
-    <div class="legend-sig">
-      <span><span class="badge AL strong"><span class="lg">GÜÇLÜ </span>AL</span>&nbsp; AL + ucuz + kârı büyüyen: model portföy bunları alır <a href="#sss-guclu">?</a></span>
-      <span><span class="badge AL">AL</span>&nbsp; puan +40 ve üstü: teknik görünüm güçlü</span>
-      <span><span class="badge TUT">TUT</span>&nbsp; arada: belirgin bir yön yok</span>
-      <span><span class="badge SAT">SAT</span>&nbsp; puan −40 ve altı: teknik görünüm zayıf, uzak dur</span>
-    </div>
-    <div class="toolbar">
-      <div class="tabs" id="tabs">
-        <button data-f="ALL" class="on">Tümü</button><button data-f="GUCLU" title="AL sinyali olan, ucuz yarıda bulunan ve kârı büyüyen hisseler; model portföy yalnızca bunları alır">★ Güçlü AL</button><button data-f="AL">AL</button><button data-f="TUT">TUT</button><button data-f="SAT">SAT</button><button data-f="POS">Modelde olanlar</button>
-      </div>
-      <input type="search" id="q" placeholder="Hisse ara (ör. THYAO)">
+  <section id="bugun" style="padding-top:0">
+    <div class="card sum" id="status"></div>
+    <span id="sinyaller"></span>
+    <div class="toolbar" style="margin-top:22px">
+      <div class="tabs" id="tabs"></div>
+      <input type="search" id="q" placeholder="Hisse ara (ör. THYAO)" aria-label="Hisse ara">
     </div>
     <div class="tbl">
       <table id="sig">
         <thead><tr>
           <th data-k="ticker">Hisse</th><th data-k="close">Fiyat</th><th data-k="change_pct">Gün</th>
           <th data-k="signal">Sinyal</th><th data-k="score" title="−100 (çok zayıf) … +100 (çok güçlü)">Puan</th>
-          <th data-k="rsi" title="Göreceli güç endeksi: 70 üstü aşırı alım, 30 altı aşırı satım">RSI</th>
-          <th data-k="stop" title="Model bu fiyatın altında pozisyonu kapatır (son oynaklığın 2,5 katı)">Zarar-kes</th>
-          <th data-k="target" title="Bilgi amaçlı: son oynaklığın 4 katı yukarısı">Hedef</th>
         </tr></thead>
-        <tbody><tr><td colspan="8" class="muted">Yükleniyor…</td></tr></tbody>
+        <tbody><tr><td colspan="5" class="muted">Yükleniyor…</td></tr></tbody>
       </table>
     </div>
-    <p class="muted small">Fiyatlar günlük kapanıştır. "Modelde olanlar", geriye dönük test kurallarına göre şu an elde tutulan hisselerdir.</p>
+    <p class="muted small note">Ayrıntı için hisseye dokunun. <b>★ Güçlü AL</b>: teknik görünümü güçlü, ucuz ve kârı büyüyen hisse; model yalnızca bunları alır. Yatırım tavsiyesi değildir.</p>
 
-    <h3 class="sm" id="gecmis" style="margin-top:40px">Son sinyal değişiklikleri</h3>
-    <p class="lead" style="margin-bottom:12px">Hangi hisse ne zaman AL'a girdi, ne zaman çıktı? "O günden beri" sütunu, sinyalin değiştiği günkü kapanıştan bugüne fiyat değişimidir.</p>
-    <div class="toolbar">
-      <div class="tabs" id="hfilt"></div>
-      <div class="seg" id="hrange" style="margin-left:auto"><button data-n="5">1 hafta</button><button data-n="10" class="on">2 hafta</button><button data-n="30">1 ay</button></div>
-    </div>
-    <div class="tbl hist" id="hist"></div>
-    <div id="accblock">
-    <h3 class="sm" id="isabet" style="margin-top:40px">Sinyaller ne kadar isabetli?</h3>
-    <p class="lead" style="margin-bottom:12px">Geçmişte bir hisse AL'a ya da SAT'a geçtikten sonra fiyatı ortalama ne yaptı? Kıyas için: aynı dönemde büyük 100 hisseden herhangi birini herhangi bir gün almak.</p>
-    <div class="toolbar"><div class="seg" id="accseg"><button data-a="all" class="on">2006'dan beri</button><button data-a="recent">Son 3 yıl</button></div></div>
-    <div class="tbl"><table class="acc" id="acc"></table></div>
-    <p class="muted small" id="accnote"></p>
-    </div>
-    <p class="muted small">Geçmiş günlerin sinyalleri, o güne kadarki fiyatlarla yeniden hesaplanmıştır (puan geleceği kullanmaz). Bir satıra dokunarak hisseyi tabloda açabilirsiniz.</p>
+    <details class="more" id="gecmis">
+      <summary>Son sinyal değişiklikleri</summary>
+      <div>
+        <div class="toolbar">
+          <div class="tabs" id="hfilt"></div>
+          <div class="seg" id="hrange" style="margin-left:auto"><button data-n="5">1 hafta</button><button data-n="10" class="on">2 hafta</button><button data-n="30">1 ay</button></div>
+        </div>
+        <div class="tbl hist" id="hist"></div>
+      </div>
+    </details>
+    <p class="small note" style="margin-top:18px"><a href="#degerleme">Ucuzluk tablosu (F/K, PD/DD) →</a></p>
   </section>
 
   <!-- ===== PERFORMANS ===== -->
   <section id="performans">
-    <div class="kicker"><span class="gtext">02 · Performans</span></div>
-    <h2>Model geçmişte ne yapardı?</h2>
+        <h2>Model geçmişte ne yapardı?</h2>
     <p class="lead" id="btlead">Aynı kurallar 2006'dan bu yana geçmiş fiyatlara uygulanarak 100.000 ₺'lik bir portföy simüle edildi. Her dönemde o zamanın en büyük 100 hissesi kullanıldı; oynak hisselere daha küçük pay ayrıldı, sinyal yokken para faizde bekledi. Komisyon ve kayma maliyeti düşüldü. Gerçek işlem değildir.</p>
 
     <div class="card">
@@ -125,9 +83,14 @@
     </div>
     <div class="stats" id="stats"></div>
 
-    <h3 class="sm">Yıl yıl getiri</h3>
+    <details class="more"><summary>Yıl yıl getiri</summary><div>
     <div class="tbl"><table class="yr" id="yearly"></table></div>
-    <p class="muted small">● o yılın en yüksek getirisi. İlk ve son yıl tam değildir; tarih aralığı yazılıdır.</p>
+    <p class="muted small note">● o yılın en yüksek getirisi. İlk ve son yıl tam değildir; tarih aralığı yazılıdır.</p></div></details>
+
+    <details class="more" id="accblock"><summary id="isabet">Sinyaller ne kadar isabetli?</summary><div>
+    <div class="toolbar"><div class="seg" id="accseg"><button data-a="all" class="on">2006'dan beri</button><button data-a="recent">Son 3 yıl</button></div></div>
+    <div class="tbl"><table class="acc" id="acc"></table></div>
+    <p class="muted small note" id="accnote"></p></div></details>
 
     <details class="more">
       <summary>Hisse bazında sonuçlar ve son işlemler</summary>
@@ -142,8 +105,7 @@
 
   <!-- ===== NASIL ÇALIŞIR ===== -->
   <section id="ucuzluk">
-    <div class="kicker"><span class="gtext">03 · Değerleme</span></div>
-    <h2>Ucuzluk endeksi</h2>
+        <h2>Ucuzluk endeksi</h2>
     <p class="lead">Hissenin fiyatı, şirketin kârına ve özsermayesine göre ucuz mu pahalı mı? Her hisse kendi sektöründeki büyük hisselerle karşılaştırılır: <b>100 = sektörünün en ucuzu, 0 = en pahalısı.</b></p>
     <div class="filt"><span>ℹ️</span><div><b>Bu bölüm bilgi amaçlıdır.</b> AL / TUT / SAT modelinin parçası değildir ve geçmişte test edilmemiştir. Ucuz görünen bir hisse ucuz kalabilir (örneğin kârı düşüyorsa); pahalı görünen bir hisse büyümeye devam edebilir. 2023'ten beri şirketler enflasyon düzeltmeli bilanço yayınladığı için oranlar eski yıllarla doğrudan kıyaslanamaz.</div></div>
     <div class="cheap" id="cheap"></div>
@@ -153,9 +115,8 @@
   </section>
 
   <section id="nasil">
-    <div class="kicker"><span class="gtext">05 · Yöntem</span></div>
-    <h2>Nasıl çalışır?</h2>
-    <p class="lead">Her iş günü borsa kapandıktan sonra (18:40) otomatik çalışır; kimse elle müdahale etmez.</p>
+        <h2>Nasıl çalışır?</h2>
+    <p class="lead">Her iş günü borsa kapandıktan sonra otomatik çalışır; kimse elle müdahale etmez.</p>
     <div class="steps">
       <div class="step"><div class="n">1</div><h4>Veri</h4><p>Borsa İstanbul'da hacmi yüksek ~290 hissenin 2004'ten beri günlük fiyatları indirilir; işlem hacmine göre en büyük 100'ü seçilir. Yeni büyüyen hisseler resmî günlük bültenden otomatik eklenir. Faiz ve enflasyon TCMB'den alınır.</p></div>
       <div class="step"><div class="n">2</div><h4>Puan</h4><p>Trend, momentum, hacim ve kırılım gibi 6 gösterge birleştirilip her hisseye −100…+100 puan verilir.</p></div>
@@ -186,7 +147,7 @@
           <li>Giriş: puan ≥ +40. Çıkış: puan 0'ın altına inerse ertesi açılışta, ya da 2,5×ATR iz süren zarar-kes gün içinde tetiklenirse.</li>
           <li>Her işlemde %0,10 komisyon + %0,05 kayma düşülür. Her pozisyona temel olarak sermayenin 1/50'si ayrılır; oynak hisselerde bu pay küçülür, sakin hisselerde büyür (en fazla 2 katı, toplam %100'ü geçmez). Boştaki para TCMB politika faizi kazanır.</li>
           <li>Hisse evreni: her çeyrek başında, son 12 ayın işlem hacmine göre en büyük 100 hisse (BIST 100'e benzer; resmi liste değildir). Sinyaller de bugünkü 100 hisse için üretilir. Böylece geçmişte büyük olup sonra küçülen şirketler de teste girer.</li>
-          <li>Son %30'luk dönem "test" olarak ayrı raporlanır. Ayarlar bu döneme bakılarak seçilmedi.</li>
+          <li>Son %30'luk dönem "test" olarak ayrı raporlanır. Puan ağırlıkları bu döneme göre ayarlanmadı; ancak faiz, ucuzluk ve kâr büyümesi kuralları seçilirken bu dönemin sonuçlarına da bakıldı. Bu yüzden test sonucu iyimser olabilir; tarafsız ölçü canlı portföydür.</li>
           <li>Bilinen sınırlama: borsadan tamamen çıkmış birkaç şirketin (ör. Finansbank, Petrol Ofisi) verisi bulunamadığı için testte yok; sonuçlar bu yüzden bir miktar iyimser olabilir.</li>
         </ul>
       </div>
@@ -195,14 +156,13 @@
 
   <!-- ===== SSS ===== -->
   <section id="sss" class="faq">
-    <div class="kicker"><span class="gtext">06 · SSS</span></div>
-    <h2>Sık sorulan sorular</h2>
+        <h2>Sık sorulan sorular</h2>
     <p class="lead"></p>
     <details id="sss-guclu"><summary>"★ GÜÇLÜ AL" ne demek?</summary><div>
       <p>Teknik puanı AL olan bir hisse, bilançosuna göre de değerlendirilir. <b>Ucuzluk</b>: şirketin son 12 aylık kârının ve özkaynağının borsadaki değerine oranı. <b>Kâr büyümesi</b>: son çeyrek kârının geçen yılın aynı çeyreğine göre artışı (borsa değerine oranla). İkisi de o günün en büyük 100 hissesiyle (bankalar kendi aralarında) kıyaslanır. Hem ucuz yarıda hem kârı büyüyen yarıda olan AL'lar <b>GÜÇLÜ AL</b> olur. Model portföy yalnızca güçlü AL'ları alır; ucuz ve puanı yüksek hisselere biraz daha büyük pay verir. Diğer AL'lar listede yine görünür.</p>
       <p>2008'den bu yana, her gün yalnızca o gün bilinen bilançolarla yapılan testlerde: ucuzluk şartı (50 hisse) yıllık getiriyi %23,5'ten %25,9'a çıkardı; evren 100 hisseye genişleyince %30'a çıktı; kâr büyümesi şartı (Kasım 2026) getiriyi biraz artırıp en büyük düşüşü −%21'den −%17'ye indirdi. Her kural hem 2006–2020'de hem 2021–2026'da ayrı ayrı denendi. Kâr ve özkaynak verisi İş Yatırım'daki mali tablolardan alınır.</p></div></details>
     <details id="sss-zaman"><summary>Sinyal gelince ne zaman almak gerekir? Geç kalıyor muyuz?</summary><div>
-      <p>Sinyaller her iş günü kapanıştan sonra (~18:40) üretilir; test, alımın <b>ertesi sabah açılışta</b> yapıldığını varsayar. 2006'dan bu yana test: ertesi sabah açılışta alan yılda ortalama %30,2 kazandı; bir gün geç alan %27,4, iki gün geç alan %26,3. Yani sinyali bekletmek yılda ~3 puan kaybettirir.</p>
+      <p>Sinyaller her iş günü kapanıştan sonra üretilir (GitHub yoğunluğuna göre gece yarısını bulabilir); test, alımın <b>ertesi sabah açılışta</b> yapıldığını varsayar. 2006'dan bu yana test: ertesi sabah açılışta alan yılda ortalama %30,2 kazandı; bir gün geç alan %27,4, iki gün geç alan %26,3. Yani sinyali bekletmek yılda ~3 puan kaybettirir.</p>
       <p>Hisse, AL'a geçmeden önceki 20 günde ortalama %5 yükselmiş oluyor; bu, trend takibinin doğası (yükseliş başladıktan sonra girer). Asıl kazanç sonrasında: AL'dan 3 ay sonra ortalama %7,7, herhangi bir hissenin aynı süredeki ortalamasının üstünde. AL eşiğini düşürüp daha erken girmek sonucu değiştirmedi.</p></div></details>
     <details><summary>Bu bir yatırım tavsiyesi mi?</summary><div><p>Hayır. Sayfa bir hobi/araştırma projesidir; kimsenin kişisel durumunu, risk tercihini ya da vergisini bilmez. Yatırım danışmanlığı yalnızca SPK lisanslı kuruluşlarca kişiye özel verilir.</p></div></details>
     <details><summary>AL sinyali gelen hisse kesin yükselir mi?</summary><div><p>Hayır. AL, sadece fiyat hareketinin teknik olarak güçlü göründüğü anlamına gelir. Testte işlemlerin yarısından azı kârla kapandı; model kazancını, kârlı işlemlerin zararlılardan daha büyük olmasından elde ediyor.</p></div></details>
@@ -217,7 +177,7 @@
     <details><summary>Altın neden bu kadar iyi görünüyor?</summary><div id="faq-gold"><p>Yükleniyor…</p></div></details>
     <details><summary>Enflasyona göre gerçekte kazandırıyor mu?</summary><div id="faq-real"><p>Yükleniyor…</p></div></details>
     <details><summary>"Canlı model portföy" nedir?</summary><div><p>Sayfadaki diğer performans rakamları geriye dönük testtir: kurallar geçmişe uygulanarak hesaplanır. Canlı portföy ise 9 Kasım 2026'da 100.000 ₺ ile başlatıldı ve her gün yalnızca o günün sonucu eklenir; geçmiş kayıtlar sonradan değiştirilmez. Zamanla modelin gerçek performansının en güvenilir göstergesi olacak. Gerçek para değildir, işlem yapılmaz.</p></div></details>
-    <details><summary>Ne sıklıkla güncelleniyor?</summary><div><p>Her iş günü 18:40'ta, borsa kapandıktan sonra otomatik olarak. Sayfanın üstündeki tarih son verinin günüdür.</p></div></details>
+    <details><summary>Ne sıklıkla güncelleniyor?</summary><div><p>Her iş günü borsa kapandıktan sonra, 18:30–açılış arasında otomatik olarak. Sayfanın üstündeki tarih son verinin günüdür.</p></div></details>
     <details><summary>Veriler nereden geliyor?</summary><div><p>Geçmiş fiyatlar Yahoo Finance'ten alınır; son günün fiyatı her akşam Borsa İstanbul'un resmî günlük bülteniyle kontrol edilir ve gerekirse oradan tamamlanır (bülten alınamazsa İş Yatırım verisi kullanılır). Şirket kârı ve özkaynağı İş Yatırım'daki mali tablolardan, politika faizi ve enflasyon TCMB'nin sitesinden gelir. Veri kaynaklarında zaman zaman eksik gün veya hata olabilir.</p></div></details>
   </section>
 
@@ -227,12 +187,12 @@
 <script src="assets/core.js"></script>
 <script>
 chrome("sinyal");
-let S = null, B = null, filter = "ALL", sortK = null, sortDir = 1, openRow = null, period = "full";
+let S = null, B = null, filter = "AL", sortK = null, sortDir = 1, openRow = null, period = "full";
 let hFilter = "inAL", hDays = 10, unit = "tl", LIVE = null;
 // Grafikteki seriler: [anahtar, ad, renk, kesik çizgi, kalınlık]; gizlenenler lejanttan açılır
 const SER = [["strategy", "Model portföy", "var(--strat)", "", 2.6], ["benchmark", "BIST30 endeksi", "var(--bench)", "", 2],
   ["gold", "Gram altın", "var(--gold)", "", 1.8], ["usd", "Dolar", "var(--usdc)", "4 3", 1.5],
-  ["cash", "Faiz", "var(--cash)", "6 4", 1.8], ["universe", "Büyük 50 al-bekle", "var(--uni)", "2 3", 1.5]];
+  ["cash", "Faiz", "var(--cash)", "6 4", 1.8], ["universe", "Büyük 100 al-bekle", "var(--uni)", "2 3", 1.5]];
 const hidden = new Set(["universe", "usd"]);
 // Birimler: TL (nominal), enflasyondan arındırılmış (2006 TL'si) ve dolar
 const UNIT = {tl: "", real: " (enflasyondan arındırılmış)", usd: " (dolar bazında)"};
@@ -247,39 +207,32 @@ async function load() {
     ]);
     S = s; B = b;
     LIVE = await fetch("live.json?v=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
-    renderHero(); renderToday(); renderLive(); renderFilter(); renderSignals(); renderHistory(); renderAccuracy(); renderBacktest();
+    renderStatus(); renderFaq(); renderTabs(); openFromHash(); renderSignals(); renderHistory(); renderAccuracy(); renderBacktest();
     setTimeout(helpify, 0);
     loadValuation();
   } catch (e) {
-    $("#h-sub").textContent = "Veri yüklenemedi. Sayfayı bir web sunucusu üzerinden açın (örn. python3 -m http.server).";
+    console.error(e); $("#phsub").textContent = "Veri yüklenemedi. Sayfayı bir web sunucusu üzerinden açın (örn. python3 -m http.server).";
   }
 }
 
-// ---------------- Bugün ----------------
-function renderHero() {
-  const c = B.equity_curve, last = c[c.length - 1];
-  const val = START * last.strategy, gain = val - START, ret = (last.strategy - 1) * 100;
-  const yrs = (new Date(B.period.end) - new Date(B.period.start)) / 3.156e10;
-  countUp($("#h-big"), val, v => fmt(v, 0) + " ₺");
-  const wd = new Date(S.data_date + "T00:00:00").toLocaleDateString("tr-TR", {weekday: "long"});
-  $("#bugun .hero .top").insertAdjacentHTML("beforeend", `<span class="tag" title="Sıradaki güncelleme: ${nextUpdate()}"><span class="dot"></span>${trDate(S.data_date)} ${wd} kapanışı</span>`);
+// ---------------- Durum ----------------
+function renderStatus() {
+  const m = modelStatus(S, LIVE), P = LIVE?.points || [], a = P[0], z = P.at(-1);
+  $("#phsub").textContent = `${trDate(S.data_date)} kapanışı · en büyük 100 hisse`;
   $("#livetxt").textContent = new Date(S.data_date + "T00:00:00").toLocaleDateString("tr-TR", {day: "numeric", month: "short"}).toLocaleUpperCase("tr-TR");
-  $("#h-delta").innerHTML = `<span class="${gain >= 0 ? "pos" : "neg"}">${gain >= 0 ? "↗ +" : "↘ "}%${fmt(ret, 0)} (${gain >= 0 ? "+" : ""}${tl(gain)})</span>`;
-  $("#h-sub").innerHTML = `${trDate(B.period.start)} tarihinde 100.000 ₺ ile başlansaydı · yaklaşık ${fmt(yrs, 1)} yıl, yıllık %${fmt(B.portfolio.full.cagr_pct, 0)}<br>Aynı parayla şunlar yapılsaydı:`;
-  $("#h-chips").innerHTML =
-    (last.universe ? `<span class="chip" title="Her dönemin en büyük 100 hissesini eşit ağırlıkla alıp tutmak"><i style="background:var(--uni);color:var(--uni)"></i>Büyük 100 hisse al-bekle <b>${tl(START * last.universe)}</b></span>` : "") +
-    `<span class="chip"><i style="background:var(--bench);color:var(--bench)"></i>BIST30 al-bekle <b>${tl(START * last.benchmark)}</b></span>` +
-    (last.gold ? `<span class="chip"><i style="background:var(--gold);color:var(--gold)"></i>Gram altın <b>${tl(START * last.gold)}</b></span>` : "") +
-    (last.usd ? `<span class="chip"><i style="background:var(--usdc);color:var(--usdc)"></i>Dolar <b>${tl(START * last.usd)}</b></span>` : "") +
-    `<span class="chip"><i style="background:var(--cash);color:var(--cash)"></i>Faiz <b>${tl(START * last.cash)}</b></span>` +
-    `<span class="chip">En büyük düşüş: model <b>${pct(B.portfolio.full.max_drawdown_pct, 0)}</b></span>` +
-    `<span class="chip">endeks <b>${pct(B.portfolio.benchmark_full?.max_drawdown_pct, 0)}</b></span>`;
-  const U = B.units || {};
-  if (U.real) $("#h-chips").insertAdjacentHTML("afterend", `<p class="small" style="margin:14px auto 0;color:var(--ink2)">Enflasyondan arındırılmış yıllık getiri: model <b>${pct(U.real.strategy.full.cagr_pct, 1)}</b> · endeks ${pct(U.real.benchmark?.full.cagr_pct, 1)} · faiz ${pct(U.real.cash.full.cagr_pct, 1)}</p>`);
-  $("#bugun .hero .top").insertAdjacentHTML("beforeend", `<span data-help hidden>Aynı kurallar 2006'dan bu yana geçmiş fiyatlara uygulandı. Test her dönemde o zamanın en büyük 100 hissesiyle yapıldı (bugünkü listeyle değil); 2008 ve 2018 krizleri dahil. Model yalnızca güçlü AL'ları (teknik olarak güçlü ve ucuz) alır, boştaki para faizde bekler. Komisyon ve kayma düşüldü. <a href="#sss-yanlilik">Neden önemli?</a></span>`);
+  const hold = (LIVE?.holdings || []).map(h => `<b>${h.ticker}</b> %${fmt(h.weight_pct, 1)}`).join(" · ");
+  $("#status").innerHTML = `<div><h2>${m.title}</h2><p>${m.why}</p>${hold ? `<p>Portföyde: ${hold}</p>` : ""}${isLate(S.data_date) ? `<p class="late">Bugünkü güncelleme gecikti; sinyaller önceki günlerden kalma olabilir.</p>` : ""}</div>` +
+    (a ? `<div class="sumn"><div><span>Model portföy</span><b>${pct((z.value / a.value - 1) * 100, 1)}</b></div><div><span>BIST30</span><b>${pct((z.bench / a.bench - 1) * 100, 1)}</b></div><p class="muted small note">${trDate(a.date)}'dan beri, sanal para${LIVE.events?.length ? "" : " · henüz alım yok, getiri faizden"}</p></div>` : "");
   if (S.demo) $("#demo").innerHTML = `<div class="warn demo"><div><b>DEMO verisi:</b> Bu sayfa şu an gerçek olmayan, rastgele üretilmiş fiyatlarla çalışıyor.</div></div>`;
   $("#disc").innerHTML = `<b>Yasal uyarı:</b> ${S.disclaimer} Geçmiş performans gelecekteki sonuçların göstergesi değildir.`;
-  $("#meta").textContent = `Son veri: ${trDate(S.data_date)} kapanışı · sayfa güncellendi ${new Date(S.generated_at).toLocaleString("tr-TR", {dateStyle: "medium", timeStyle: "short"})} · ${S.universe} · Fiyat: Yahoo Finance + Borsa İstanbul bülteni · Faiz ve enflasyon: TCMB`;
+  $("#meta").textContent = `Sayfa güncellendi: ${new Date(S.generated_at).toLocaleString("tr-TR", {dateStyle: "medium", timeStyle: "short"})} · Fiyat: Yahoo Finance + Borsa İstanbul bülteni · Faiz ve enflasyon: TCMB`;
+}
+function renderTabs() {
+  const T = [["GUCLU", "★ Güçlü AL", S.counts.GUCLU ?? 0], ["AL", "AL", S.counts.AL], ["TUT", "TUT", S.counts.TUT], ["SAT", "SAT", S.counts.SAT], ["ALL", "Tümü", S.signals.length]];
+  $("#tabs").innerHTML = T.map(([k, n, c]) => `<button data-f="${k}" class="${k === filter ? "on" : ""}">${n} ${c}</button>`).join("");
+}
+function renderFaq() {
+  const U = B.units || {};
   // SSS: dürüst performans özeti
   const y = (B.yearly || []).filter(r => !r.partial), beatIdx = y.filter(r => r.strategy > r.benchmark).length;
   const P0 = B.portfolio, up = P0.full.cagr_pct > (P0.benchmark_full?.cagr_pct ?? 0);
@@ -291,65 +244,6 @@ function renderHero() {
     <p>Yükselişlerde model genellikle geride kalır (zamanının yarısında piyasa dışında), düşüşlerde ise çok daha az kaybeder. Tam yılların ${y.length}'ünün ${beatIdx}'ünde endeksi geçti. Faizin çok yüksek olduğu son yıllarda hem model hem endeks faizin gerisinde kaldı. Ayrıntılar <a href="#performans">Performans</a> bölümünde.</p>`;
 }
 
-function renderToday() {
-  const inPos = S.signals.filter(x => x.position).length;
-  const tiles = [["AL", "var(--al)", "güçlü görünüm"], ["TUT", "var(--tut)", "belirgin yön yok"], ["SAT", "var(--sat)", "zayıf görünüm"]]
-    .map(([k, c, d]) => `<div class="tile" data-go="${k}" style="--c:${c}"><div class="k">${k}</div><div class="v" style="color:${c}">${S.counts[k]}</div><div class="d">hisse · ${d}${k === "AL" && S.counts.GUCLU != null ? `<br><b style="color:var(--ink)">★ ${S.counts.GUCLU} tanesi güçlü AL</b>` : ""}</div><div class="go">Listeyi gör →</div></div>`).join("");
-  $("#today").innerHTML = tiles + macroTile(S.regime) ;
-  document.querySelectorAll("#today .tile[data-go]").forEach(t => t.onclick = () => { setFilter(t.dataset.go); location.hash = "#sinyaller"; });
-  const todayCh = (S.changes || []).filter(c => c.date === S.data_date);
-  const nIn = todayCh.filter(c => c.to === "AL").length, nOut = todayCh.filter(c => c.from === "AL").length;
-  $("#today").insertAdjacentHTML("afterend", `<p class="muted small note">${trDate(S.data_date)} kapanışı · sıradaki güncelleme ${nextUpdate()} · ${LIVE ? `model portföyde şu an <b>${LIVE.holdings.length}</b> hisse var` : `modelin şu an elinde <b>${inPos}</b> hisse var`}` +
-    (todayCh.length ? ` · bugün <a href="#gecmis">${todayCh.length} hissenin sinyali değişti</a>${nIn ? ` (${nIn} AL'a girdi${nOut ? `, ${nOut} AL'dan çıktı` : ""})` : nOut ? ` (${nOut} AL'dan çıktı)` : ""}` : "") + `</p>`);
-}
-
-function renderFilter() {
-  const r = S.regime;
-  if (!r || !r.blocking) return;
-  $("#filt").innerHTML = `<div class="filt"><span>⏸</span><div><b>Faiz filtresi devrede:</b> model şu an yeni hisse almıyor.<span data-help hidden>Reel faiz (%${fmt(r.real_rate, 1)}) %${fmt(r.filter_max, 0)} eşiğinin üzerinde olduğu için model portföy yeni hisse almıyor, parayı faizde tutuyor. AL / TUT / SAT etiketleri hisselerin teknik görünümünü göstermeye devam eder. 20 yıllık testte bu kural iki dönemde de sonucu iyileştirdi. <a href="#sss">Ayrıntı</a></span></div></div>`;
-}
-
-function renderLive() {
-  if (!LIVE || !LIVE.points || !LIVE.points.length) return;
-  const p0 = LIVE.points[0], p1 = LIVE.points[LIVE.points.length - 1], n = LIVE.points.length;
-  const ret = (p1.value / p0.value - 1) * 100, bret = (p1.bench / p0.bench - 1) * 100;
-  let spark = "";
-  if (n > 2) {
-    const W = 520, H = 70, vals = LIVE.points.flatMap(p => [p.value, p.bench]), lo = Math.min(...vals), hi = Math.max(...vals);
-    const xx = i => i / (n - 1) * W, yy = v => H - 4 - (v - lo) / ((hi - lo) || 1) * (H - 8);
-    const pth = k => LIVE.points.map((p, i) => `${i ? "L" : "M"}${xx(i).toFixed(1)},${yy(p[k]).toFixed(1)}`).join("");
-    spark = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none"><path d="${pth("bench")}" fill="none" stroke="var(--bench)" stroke-width="1.5" vector-effect="non-scaling-stroke"/><path d="${pth("value")}" fill="none" stroke="var(--strat)" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>`;
-  }
-  const hold = LIVE.holdings.length
-    ? `<div class="hold">${LIVE.holdings.map(h => `<div class="who"><span class="av" style="--h:${hue(h.ticker)}">${h.ticker.slice(0, 2)}</span><div><span class="tk">${h.ticker}</span><span class="nm">%${fmt(h.weight_pct, 1)}</span></div></div>`).join("")}</div>`
-    : `<p class="muted small" style="margin:8px 0 0">Şu an hisse yok — paranın tamamı faizde${S.regime?.blocking ? " (faiz filtresi devrede)" : ""}.</p>`;
-  const ev = (LIVE.events || []).slice(-5).reverse();
-  $("#live").innerHTML = `<div class="card live-card">
-    <div>
-      <div class="kicker" style="margin-bottom:4px"><span class="gtext">Canlı model portföy</span></div>
-      <div class="lv">${tl(p1.value)}</div>
-      <div class="small">${n > 1 ? `${pct(ret, 2)} · aynı sürede BIST30 ${pct(bret, 2)}` : `<span class="muted">Takip yeni başladı</span>`}</div>
-      <div class="muted small" style="margin-top:6px">${trDate(p0.date)}'de 100.000 ₺ ile başladı · ${n} işlem günü · geçmiş kayıtlar değiştirilmez</div>
-      ${spark}
-    </div>
-    <div>
-      <div class="small" style="color:var(--ink2)">Şu an portföyde: <b>%${fmt(p1.stock_pct ?? 0, 0)}</b> hisse, <b>%${fmt(100 - (p1.stock_pct ?? 0), 0)}</b> faiz</div>
-      ${hold}
-      ${ev.length ? `<ul class="ev">${ev.map(e => `<li>${trDate(e.date)} · <b>${e.ticker}</b> ${e.type === "alış" ? "alındı" : "satıldı"}</li>`).join("")}</ul>` : ""}
-      <p class="muted small" style="margin:10px 0 0">Gerçek para değildir. <a href="#sss">Nasıl çalışır?</a></p>
-    </div>
-  </div>`;
-}
-
-function macroTile(r) {
-  if (!r || r.real_rate == null) return "";
-  const pos = r.real_rate > 0, col = pos ? "var(--tut)" : "var(--al)";
-  return `<div class="tile macro" style="--c:${col}">
-    <div class="row1"><span class="k">Faiz ortamı</span><span class="pill" style="background:${pos ? "var(--tut-bg)" : "var(--al-bg)"};color:${col}">${pos ? "FAİZ CAZİP" : "HİSSE LEHİNE"}</span></div>
-    <div class="row1"><span class="v" style="color:${col}">${r.real_rate > 0 ? "+" : ""}${fmt(r.real_rate, 1)}</span><span class="d muted small">reel faiz = %${fmt(r.policy_rate, 0)} faiz − %${fmt(r.cpi_yoy, 1)} enflasyon</span></div>
-    <p style="color:var(--ink2)">${r.filter_max != null ? (r.blocking ? `⏸ <b>Model yeni alım yapmıyor</b>` : `▶ Model alım yapabilir`) : ""}<span data-help hidden>${pos ? "Faiz enflasyonun üzerinde. Son yıllarda böyle dönemlerde faiz, hisselerden daha çok kazandırdı." : "Faiz enflasyonun altında. Son yıllarda böyle dönemlerde hisseler faizden daha çok kazandırdı."} Reel faiz %${fmt(r.filter_max ?? 5, 0)}'in üzerindeyken model yeni hisse almaz, parayı faizde tutar. Politika faizi ${trDate(r.policy_date)}, TÜFE ${monthName(r.cpi_month)} (${r.source}).</span></p>
-  </div>`;
-}
 
 // ---------------- Sinyal tablosu ----------------
 function scoreBar(v) {
@@ -359,6 +253,13 @@ function scoreBar(v) {
   return `<b>${v > 0 ? "+" : ""}${fmt(v, 0)}</b><span class="bar"><i style="${pos};background:${col}"></i></span>`;
 }
 
+// sinyal.html#THYAO → o hisse açık gelir
+function openFromHash() {
+  const t = decodeURIComponent(location.hash.slice(1));
+  if (!S || !S.signals.some(x => x.ticker === t)) return false;
+  openRow = t; $("#q").value = t; filter = "ALL"; renderTabs();
+  return true;
+}
 function setFilter(f) {
   filter = f;
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.f === f));
@@ -367,7 +268,7 @@ function setFilter(f) {
 
 function renderSignals() {
   const q = $("#q").value.trim().toLocaleUpperCase("tr-TR");
-  let rows = S.signals.filter(x => (filter === "ALL" || x.signal === filter || (filter === "POS" && x.position) || (filter === "GUCLU" && x.strong)) &&
+  let rows = S.signals.filter(x => (q || filter === "ALL" || x.signal === filter || (filter === "POS" && x.position) || (filter === "GUCLU" && x.strong)) &&
     (!q || x.ticker.includes(q) || x.name.toLocaleUpperCase("tr-TR").includes(q)));
   if (sortK) rows = [...rows].sort((a, b) => (a[sortK] > b[sortK] ? 1 : a[sortK] < b[sortK] ? -1 : 0) * sortDir);
   $("#sig tbody").innerHTML = rows.map(x => {
@@ -379,19 +280,19 @@ function renderSignals() {
       <td>${fmt(x.close)}</td><td>${pct(x.change_pct, 2)}</td>
       <td>${x.strong ? `<span class="badge AL strong" title="Güçlü AL: teknik olarak güçlü, ucuz (ucuzluk ${x.value_score}/100) ve kârı büyüyen (kâr büyümesi ${x.growth_score ?? "–"}/100). Model portföy yalnızca bunları alır."><span class="lg">GÜÇLÜ </span>AL</span>` : `<span class="badge ${x.signal}"${x.signal === "AL" && x.value_score != null ? ` title="AL, ama ucuzluk (${x.value_score}/100) ya da kâr büyümesi (${x.growth_score ?? "–"}/100) 50'nin altında; model portföy almaz"` : ""}>${x.signal}</span>`}<div class="state">${STATE[x.state] || (x.signal === "AL" && x.value_score != null ? `ucuzluk ${x.value_score}${x.growth_score != null ? ` · büyüme ${x.growth_score}` : ""}` : "")}</div></td>
       <td>${scoreBar(x.score)}<div class="state">5 günde ${trend >= 0 ? "▲" : "▼"} ${fmt(Math.abs(trend), 0)}</div></td>
-      <td>${fmt(x.rsi, 0)}</td><td>${fmt(stop)}</td><td>${fmt(x.target)}</td></tr>`;
+      </tr>`;
     if (!open) return main;
     const p = x.position;
-    return main + `<tr class="detail"><td colspan="8"><div class="dw">
+    return main + `<tr class="detail"><td colspan="5"><div class="dw">
       <div class="sc" id="sc-${x.ticker}"><div class="muted small">Grafik yükleniyor…</div></div>
       ${p ? `<div class="posbox">Model bu hisseyi <b>${trDate(p.entry_date)}</b> tarihinde <b>${fmt(p.entry_price)}</b> fiyatından aldı · ${p.days} gündür elde · şu an ${pct(p.pnl_pct, 2)} · zarar-kes ${fmt(p.stop)}</div>` : ""}
       <h4>Neden ${x.signal}?</h4><ul>${x.reasons.map(r => `<li>${r}</li>`).join("")}</ul>
       <h4>Puanın dağılımı <span class="muted small" style="font-weight:400">(toplam ${x.score > 0 ? "+" : ""}${fmt(x.score, 0)})</span></h4>
       <div class="comp">${Object.entries(x.components).map(([k, v]) => `<span>${COMP[k]} <b class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${v > 0 ? "+" : ""}${fmt(v, 1)}</b></span>`).join("")}</div>
       ${S.accuracy?.by_ticker?.[x.ticker] ? (a => `<div class="small" style="margin-top:8px;color:var(--ink2)">Bu hissede 2006'dan beri <b>${a.n}</b> AL sinyali: 1 ay sonra ortalama ${pct(a.avg21, 1)}, %${fmt(a.pos21, 0)}'inde fiyat yükseldi.</div>`)(S.accuracy.by_ticker[x.ticker]) : ""}
-      <div class="small muted" style="margin-top:8px">RSI ${fmt(x.rsi, 0)} · ADX ${fmt(x.adx, 0)} · günlük oynaklık (ATR) %${fmt(x.atr_pct, 1)}${x.target ? ` · hedef ${fmt(x.target)}` : ""}</div>
+      <div class="small muted" style="margin-top:8px">RSI ${fmt(x.rsi, 0)} · ADX ${fmt(x.adx, 0)} · günlük oynaklık (ATR) %${fmt(x.atr_pct, 1)}${stop ? ` · zarar-kes ${fmt(stop)}` : ""}${x.target ? ` · hedef ${fmt(x.target)}` : ""}</div>
     </div></td></tr>`;
-  }).join("") || `<tr><td colspan="8" class="muted">Sonuç yok</td></tr>`;
+  }).join("") || `<tr><td colspan="5" class="muted">Sonuç yok</td></tr>`;
   fitDetail();
   if (openRow) loadStock(openRow);
 }
@@ -582,7 +483,7 @@ function niceStep(raw) {
 
 // ---------------- Performans ----------------
 function renderBacktest() {
-  $("#btmeta").textContent = `${trDate(B.period.start)} – ${trDate(B.period.end)} · gölgeli alan: ${trDate(B.period.oos_start)} sonrası test dönemi (ayarlar bu döneme bakılmadan seçildi)`;
+  $("#btmeta").textContent = `${trDate(B.period.start)} – ${trDate(B.period.end)} · gölgeli alan: ${trDate(B.period.oos_start)} sonrası test dönemi`;
   drawChart(B.equity_curve, B.period.oos_start);
   renderStats();
   renderYearly(B.yearly || []);
@@ -622,7 +523,7 @@ function renderYearly(rows0) {
     return o;
   });
   const short = iso => new Date(iso + "T00:00:00").toLocaleDateString("tr-TR", {day: "numeric", month: "short"});
-  const cols = [["strategy", "Model"], ["benchmark", "BIST30 endeksi"], ["universe", "Büyük 50 al-bekle"], ["gold", "Altın"], ["dollar", "Dolar"], ["cash", "Faiz"]].filter(([k]) => rows.some(r => r[k] != null));
+  const cols = [["strategy", "Model"], ["benchmark", "BIST30 endeksi"], ["universe", "Büyük 100 al-bekle"], ["gold", "Altın"], ["dollar", "Dolar"], ["cash", "Faiz"]].filter(([k]) => rows.some(r => r[k] != null));
   const wins = Object.fromEntries(cols.map(([k]) => [k, 0]));
   const body = rows.map(r => {
     const best = cols.map(([k]) => r[k]).filter(v => v != null).reduce((a, b) => Math.max(a, b), -Infinity);
@@ -658,7 +559,7 @@ function drawChart(c, oos) {
   }
   const years = [...new Set(c.map(p => p.date.slice(0, 4)))].map(yr => {
     const i = c.findIndex(p => p.date.startsWith(yr));
-    return i < c.length * 0.04 ? "" : `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${yr}</text>`;
+    return i < c.length * 0.04 || (W < 560 && +yr % 4) ? "" : `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${yr}</text>`;
   }).join("");
   const area = hidden.has("strategy") ? "" : path("strategy") + `L${x(c.length - 1).toFixed(1)},${H - Bm}L${x(0).toFixed(1)},${H - Bm}Z`;
   const base = unit === "tl" ? "" : `<line x1="${L}" x2="${W - R}" y1="${y(1)}" y2="${y(1)}" stroke="var(--muted)" stroke-width="1"/><text x="${W - R - 4}" y="${y(1) - 6}" text-anchor="end">başlangıç alım gücü</text>`;
@@ -744,9 +645,9 @@ $("#perseg").addEventListener("click", e => {
 });
 
 // ---------------- Sekmeler: her seferinde tek sayfa görünür (adres çubuğundaki #… ile) ----------------
-const PAGES = {bugun: ["bugun"], sinyaller: ["sinyaller"], performans: ["performans"], degerleme: ["ucuzluk"],
+const PAGES = {bugun: ["bugun"], performans: ["performans"], degerleme: ["ucuzluk"],
                nasil: ["nasil", "sss"]};
-const ALIAS = {ucuzluk: "degerleme", sss: "nasil"};
+const ALIAS = {ucuzluk: "degerleme", sss: "nasil", sinyaller: "bugun"};
 let page = null;
 function pageOf(id) {
   if (PAGES[id]) return id;
@@ -759,14 +660,13 @@ function route() {
   const changed = p !== page; page = p;
   document.querySelectorAll("main section").forEach(s => s.hidden = !PAGES[p].includes(s.id));
   document.querySelectorAll("#subnav a").forEach(a => a.classList.toggle("on", pageOf(a.getAttribute("href").slice(1)) === p));
-  $("#warnbar").hidden = !["bugun", "sinyaller", "performans"].includes(p);
-  if (el?.tagName === "DETAILS") el.open = true;
+  const det = el?.closest("details"); if (det) det.open = true;
   if (el && el.id !== PAGES[p][0]) el.scrollIntoView({block: "start"}); else scrollTo({top: 0});
   document.querySelector("#subnav a.on")?.scrollIntoView({block: "nearest", inline: "center"});
   if (changed) requestAnimationFrame(redraw);
 }
 function goTo(id) { history.pushState(null, "", "#" + id); route(); }
-addEventListener("hashchange", route);
+addEventListener("hashchange", () => { route(); if (openFromHash()) renderSignals(); });
 route();
 
 reveal("main section:not(#bugun) > *, footer > *");
@@ -774,7 +674,7 @@ let rsz;
 function redraw() {
   if (!B) return;
   if (page === "performans") drawChart(B.equity_curve, B.period.oos_start);
-  if (page === "sinyaller") { fitDetail(); if (openRow && STOCK[openRow]) drawStock(document.getElementById("sc-" + openRow), STOCK[openRow]); }
+  if (page === "bugun") { fitDetail(); if (openRow && STOCK[openRow]) drawStock(document.getElementById("sc-" + openRow), STOCK[openRow]); }
 }
 addEventListener("resize", () => { clearTimeout(rsz); rsz = setTimeout(redraw, 150); });
 load();

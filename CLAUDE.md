@@ -8,6 +8,22 @@ Borsa İstanbul'un en büyük 100 hissesi (işlem hacmine göre, "BIST100 benzer
 skor verip **AL / TUT / SAT** sinyali üreten, geriye dönük test (backtest) raporu çıkaran
 ve sonuçları statik bir web sayfasında gösteren bir bot. Şu an **Aşama 1** tamamlandı.
 
+## Son durum (23 Aralık 2026) — canlı denetim + sade panel
+- **Denetim** (`python3 denetim.py`, hiçbir dosyayı değiştirmez): 6 Kasım – 22 Aralık kayıtlarında 5 gün yarım mumla yazılmış
+  (19 ve 26 Kasım; 2, 11 ve 15 Aralık), 3 gün hiç yazılmamış (1, 10, 14 Aralık). Sebep: gecikip seans içinde çalışan GitHub görevi bugünün
+  yarım mumunu kapanış sanıyor, akşamki çalıştırma "veri zaten var" diye atlanıyordu. Bu eski kayıtlar düzeltilmedi, isabet hesabında bunu unutma.
+- **Düzeltme**: `drop_unfinished()` (18:30 TR öncesi bugünün mumu atılır); workflow'da 06:15/07:15/08:15 yedekleri ve panel görevinden
+  eksik gün telafisi (`catchup`, en az 4 saat arayla). Bültende olmayan hisse artık uyarı değil, bilgi notu (ör. TERA).
+- `history.json` hisse kaydı artık `[sinyal, puan, kapanış, güçlü(0/1)]`; 23 Aralık öncesi kayıtlarda 4. alan yok.
+- **Canlı sonuç**: model +%3,60 (tamamı faiz, 0 işlem), BIST30 −%3,81. Faiz filtresi kapalı olsaydı −%0,77. AL sinyalleri 10 günde
+  ortalamanın 2 puan gerisinde (21 gün, örtüşen gözlem, küçük örneklem): canlıda avantaj kanıtı yok, zarar kanıtı da sayılmaz.
+- "Büyük 100 al-bekle" 2026'da −%47,6: veri hatası DEĞİL (RALYH 265→4, ODINE 634→48; resmî bültenle doğrulandı).
+- Test dönemi tam örneklem dışı değil: filtreler seçilirken 2021–26 sonuçlarına da bakıldı. Siteye "bakılmadan seçildi" yazma.
+- **Panel sadeleşti** (aşağıdaki eski sayfa/menü tariflerinin yerine geçer): üst menü 4 sekme (Ana sayfa, Sinyaller, Piyasalar, Takvim), diğerleri
+  yalnızca altbilgide (`NAV` 4. alan `"alt"`). Ana sayfa: model durumu, güçlü AL, 5 piyasa, 3 tarih. `sinyal.html`: 3 alt sekme; tablo AL ile açılır,
+  RSI/zarar-kes/hedef hisse ayrıntısında; geçmiş, yıllık tablo, isabet kapalı bölümlerde. `sinyal.html#THYAO` hisseyi açar.
+  Ortak durum metni `core.js` → `modelStatus()`, gecikme uyarısı `isLate()`.
+
 ## Panel (11 Kasım 2026'dan) — site artık bir ekonomi/finans paneli, sinyal botu onun bir bölümü
 - Ad: **piyasam** (11 Kasım 2026, kullanıcı seçti; küçük harf, logoda "piyasa" + gradyanlı "m"). "finansal.org" başkasına ait — KULLANMA.
   Ad `assets/core.js` → `SITE.name` (`.wm`), sayfa `<title>`/og etiketleri ve `img/og.png` paylaşım görselinde.

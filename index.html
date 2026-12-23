@@ -14,12 +14,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>piyasam · ekonomi ve finans paneli</title>
-<meta name="description" content="Borsa, döviz, altın, emtia ve dünya piyasaları; ekonomik takvim, KAP haberleri ve BIST100 Sinyal botu tek panelde. Yatırım tavsiyesi değildir.">
+<meta name="description" content="BIST100 sinyalleri, canlı model portföy, piyasalar ve ekonomik takvim. Yatırım tavsiyesi değildir.">
 <!-- Paylaşım önizlemesi (WhatsApp, Telegram, X...) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="piyasam">
 <meta property="og:title" content="piyasam · ekonomi ve finans paneli">
-<meta property="og:description" content="Borsa, döviz, altın, emtia ve dünya piyasaları; ekonomik takvim, KAP haberleri ve BIST100 Sinyal botu tek panelde. Yatırım tavsiyesi değildir.">
+<meta property="og:description" content="BIST100 sinyalleri, canlı model portföy, piyasalar ve ekonomik takvim. Yatırım tavsiyesi değildir.">
 <meta property="og:url" content="https://emrcnkkl.github.io/quant-bot/">
 <meta property="og:image" content="https://emrcnkkl.github.io/quant-bot/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -37,42 +37,19 @@
 <nav id="top"></nav>
 
 <main class="wrap">
-  <div class="ph band">
-    <div><h1>Piyasalar bugün</h1><div class="sub" id="asof">Yükleniyor…</div></div>
+  <div class="ph band"><div><h1>Bugün</h1><div class="sub" id="asof">Yükleniyor…</div></div></div>
+
+  <div class="card sum" id="sum">
+    <div><h2 id="s-title">Yükleniyor…</h2><p id="s-why"></p><p class="late" id="s-late" hidden></p></div>
+    <div class="sumn" id="s-live"></div>
   </div>
-  <div class="strip band ov" id="strip"></div>
-  <div class="mk-grid lift" id="cards"></div>
 
   <div class="two">
-    <div class="card" data-sec="piyasalar" id="bistcard"><h3 class="t">Borsa İstanbul'da gün <a href="piyasalar.html#bist">Tümü →</a></h3><p class="st" id="bistst">Yükleniyor…</p><div id="bistbody"></div></div>
-    <div class="card" data-sec="ekonomi" id="ecocard"><h3 class="t">Ekonomi <a href="ekonomi.html">Ayrıntı →</a></h3><p class="st">Türkiye'nin temel göstergeleri</p><div id="eco"></div></div>
+    <div class="card"><h3 class="t">Güçlü AL <a href="sinyal.html">Tüm sinyaller →</a></h3><p class="muted small note cnt" id="s-count"></p><table class="mini" id="strong"></table></div>
+    <div class="card"><h3 class="t">Piyasalar <a href="piyasalar.html">Tümü →</a></h3><table class="mini" id="mk"></table></div>
   </div>
-  <div class="two">
-    <div class="card" data-sec="sinyal" id="sigcard"><h3 class="t">BIST100 Sinyal <a href="sinyal.html">Aç →</a></h3><p class="st">En büyük 100 hisse için teknik puan ve model portföy</p><div id="sig"></div></div>
-    <div class="card" data-sec="takvim"><h3 class="t">Yaklaşan tarihler <a href="takvim.html">Takvim →</a></h3><p class="st">Faiz kararı, enflasyon, bilançolar</p><ul class="evl" id="upcoming"></ul></div>
-  </div>
-  <div class="two">
-    <div class="card" data-sec="takvim"><h3 class="t">Şirket haberleri (KAP) <a href="takvim.html">Tümü →</a></h3><p class="st">100 büyük şirketin son önemli bildirimleri</p><ul class="evl" id="kapnews"></ul></div>
-    <div class="card" data-sec="haberler"><h3 class="t">Son haberler <a href="haberler.html">Tümü →</a></h3><p class="st">Ekonomi haber sitelerinden</p><ul class="evl" id="news"></ul></div>
-  </div>
-  <div class="two">
-    <div class="card" data-sec="piyasalar"><h3 class="t">Son halka arzlar <a href="piyasalar.html#halkaarz">Tümü →</a></h3><p class="st" id="ipost">Borsa İstanbul'da yeni işlem görmeye başlayan hisseler</p><table class="mini" id="ipos"></table></div>
-    <div class="card" data-sec="home"><h3 class="t">Panelde neler var?</h3><p class="st">Yeni bölümler ekleniyor</p>
-      <ul class="evl">
-        <li><span class="d">Piyasalar</span><span>Döviz, altın, emtia, dünya borsaları ve kripto; tüm BIST'in yükselen ve düşenleri</span></li>
-        <li><span class="d">Haberler</span><span>Altı ekonomi haber sitesinden son 48 saat, konuya göre</span></li>
-        <li><span class="d">Halka arz</span><span>Son 2 yılın halka arzları: getiri, tavan serisi, endeks kıyası</span></li>
-        <li><span class="d">Ekonomi</span><span>Faiz, enflasyon, kurlar, dolar bazında borsa; enflasyon hesaplayıcı</span></li>
-        <li><span class="d">Takvim</span><span>TCMB faiz kararları, enflasyon günleri, bilançolar, KAP bildirimleri</span></li>
-        <li><span class="d">BIST100 Sinyal</span><span>100 büyük hisse için AL / TUT / SAT, 20 yıllık test, canlı portföy</span></li>
-      </ul>
-    </div>
-  </div>
-  <div class="card tgcard">
-    <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.4 3.6 2.9 10.8c-1.2.5-1.2 1.3-.2 1.6l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8L22.8 5c.3-1.3-.5-1.9-1.4-1.4ZM8.6 13.6l9.6-6.1c.5-.3.9-.1.5.2l-8 7.3-.3 3.3-1.8-4.7Z"/></svg></div>
-    <div class="tx"><h4>Bildirimler telefonuna gelsin</h4><p>Sinyal değişiklikleri ve model portföy işlemleri her akşam Telegram kanalımızda. Ücretsiz.</p></div>
-    <a class="btn-tg" href="https://t.me/+T8qnrNlgQIwzNTJk" target="_blank" rel="noopener">Kanala katıl</a>
-  </div>
+  <div class="card next"><h3 class="t">Yaklaşan tarihler <a href="takvim.html">Takvim →</a></h3><ul class="evl" id="upcoming"></ul></div>
+  <p class="muted small note tgline">Sinyal değişiklikleri her akşam <a href="https://t.me/+T8qnrNlgQIwzNTJk" target="_blank" rel="noopener">Telegram kanalında</a>. Yatırım tavsiyesi değildir.</p>
 
   <footer id="foot"></footer>
 </main>
@@ -80,66 +57,32 @@
 <script src="assets/core.js"></script>
 <script>
 chrome("home");
-const MKC = {"XU100.IS": "var(--c-piyasalar)", "USDTRY=X": "var(--c-doviz)", "EURTRY=X": "var(--c-doviz)", GRAM: "var(--c-altin)",
-             "BZ=F": "var(--c-emtia)", "BTC-USD": "var(--c-kripto)"};
-const HOME_CARDS = ["XU100.IS", "USDTRY=X", "EURTRY=X", "GRAM", "BZ=F", "BTC-USD"];
-const STRIP = ["XU100.IS", "XU030.IS", "USDTRY=X", "EURTRY=X", "GRAM", "GC=F", "BZ=F", "^GSPC", "^GDAXI", "BTC-USD", "^TNX"];
+const HOME = ["XU100.IS", "USDTRY=X", "EURTRY=X", "GRAM", "BTC-USD"];
 const shortDay = iso => new Date(iso + "T00:00:00").toLocaleDateString("tr-TR", {day: "numeric", month: "short"});
 (async () => {
-  const [M, S, C, N, I] = await Promise.all([loadJSON("markets.json"), loadJSON("signals.json"), loadJSON("calendar.json"), loadJSON("news.json"), loadJSON("ipos.json")]);
-  if (N) $("#news").innerHTML = N.items.slice(0, 7).map(x => `<li><span class="d">${x.ts ? ago(x.ts) : ""}</span><span><a href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a> <span class="muted small">· ${esc(x.src)}</span></span></li>`).join("");
-  else $("#news").innerHTML = "<li>Haberler hazırlanıyor.</li>";
-  if (I?.items?.length) {
-    $("#ipost").textContent = `Son 12 ayda ${I.stats.n12} halka arz · ${I.stats.up12} tanesi ilk işlem fiyatının üstünde`;
-    $("#ipos").innerHTML = I.items.slice(0, 6).map(x => `<tr><td><a href="piyasalar.html#halkaarz">${x.t}</a></td><td class="n">${esc(x.name)}</td><td class="r">${new Date(x.first_day + "T00:00:00").toLocaleDateString("tr-TR", {day: "numeric", month: "short"})}</td><td>${pct(x.ret, 1)}</td></tr>`).join("");
-  }
-  if (M) {
-    const g = new Date(M.generated_at.replace(/(\+\d\d)(\d\d)$/, "$1:$2"));
-    $("#asof").textContent = `${g.toLocaleDateString("tr-TR", {day: "numeric", month: "long", weekday: "long", timeZone: "Europe/Istanbul"})} · son güncelleme ${g.toLocaleTimeString("tr-TR", {hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul"})} · fiyatlar 15 dakikaya kadar gecikmeli olabilir`;
-    $("#livetxt").textContent = g.toLocaleTimeString("tr-TR", {hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul"});
-    $("#strip").innerHTML = STRIP.map(s => mkFind(M, s)).filter(Boolean).map(it =>
-      `<a href="piyasalar.html#${encodeURIComponent(it.sym)}">${it.name.split(" · ")[0]} <b>${mkVal(it)}</b> ${mkChg(it, it.chg)}</a>`).join("");
-    $("#cards").innerHTML = HOME_CARDS.map(s => mkFind(M, s)).filter(Boolean).map(it =>
-      `<a class="card mk" style="--mc:${MKC[it.sym] || "var(--c-piyasalar)"}" href="piyasalar.html#${encodeURIComponent(it.sym)}"><div class="nm">${it.name}</div><div class="v">${mkVal(it)}</div>
-       <div class="c">${mkChg(it, it.chg)} <span class="m">1 ay ${mkChg(it, it.chg1m)}</span><span class="m">yıl başı ${mkChg(it, it.chgytd)}</span></div>${sparkSvg(it.spark)}</a>`).join("");
-    const b = M.bist;
-    if (b) {
-      const tot = b.adv + b.dec + b.unch;
-      $("#bistst").textContent = `${trDate(b.date)} kapanışı · ${b.total} hisse · işlem hacmi ${fmt(b.vol_bn, 1)} milyar ₺`;
-      const row = x => `<tr><td>${x.t}</td><td class="n">${x.name}</td><td class="r">${fmt(x.close, 2)}</td><td>${pct(x.chg, 2)}</td></tr>`;
-      $("#bistbody").innerHTML = `<div class="small"><span class="pos">▲ ${b.adv} yükselen</span> · <span class="neg">▼ ${b.dec} düşen</span> · ${b.unch} değişmeyen</div>
-        <div class="breadth"><i style="width:${b.adv / tot * 100}%;background:var(--al)"></i><i style="width:${b.unch / tot * 100}%;background:var(--muted);opacity:.4"></i><i style="width:${b.dec / tot * 100}%;background:var(--sat)"></i></div>
-        <div class="cols2 non">
-          <div><div class="small muted">En çok yükselenler</div><table class="mini">${b.gainers.slice(0, 5).map(row).join("")}</table></div>
-          <div><div class="small muted">En çok düşenler</div><table class="mini">${b.losers.slice(0, 5).map(row).join("")}</table></div></div>`;
-    } else $("#bistst").textContent = "Günün kapanış verisi henüz yok.";
-  } else $("#asof").textContent = "Piyasa verisi hazırlanıyor; birkaç dakika içinde burada görünecek.";
-  // Ekonomi
-  const r = S?.regime, usd = mkFind(M, "USDTRY=X"), us10 = mkFind(M, "^TNX");
-  if (r) $("#eco").innerHTML = `<div class="kv">
-      <div><span>Politika faizi</span><b>%${fmt(r.policy_rate, 1)}</b><span>TCMB</span></div>
-      <div><span>Yıllık enflasyon</span><b>%${fmt(r.cpi_yoy, 1)}</b><span>${monthName(r.cpi_month)}</span></div>
-      <div><span>Reel faiz</span><b class="${r.real_rate > 0 ? "pos" : "neg"}">%${fmt(r.real_rate, 1)}</b><span>faiz − enflasyon</span></div>
-      <div><span>Dolar / TL</span><b>${usd ? fmt(usd.last, 2) : "–"}</b><span>yıl başından ${usd ? mkChg(usd, usd.chgytd) : "–"}</span></div>
-      <div><span>ABD 10 yıl</span><b>${us10 ? "%" + fmt(us10.last, 2) : "–"}</b><span>tahvil faizi</span></div>
-      <div><span>Korku endeksi</span><b>${mkVal(mkFind(M, "^VIX") || {last: null})}</b><span>VIX</span></div></div>`;
-  // Sinyal botu
+  const [M, S, L, C] = await Promise.all(["markets.json", "signals.json", "live.json", "calendar.json"].map(loadJSON));
   if (S) {
-    const al = S.signals.filter(x => x.signal === "AL").sort((a, b) => b.score - a.score).slice(0, 6);
-    $("#sig").innerHTML = `<div class="kv"><div><span>AL</span><b class="pos">${S.counts.AL}</b></div><div><span>TUT</span><b>${S.counts.TUT}</b></div><div><span>SAT</span><b class="neg">${S.counts.SAT}</b></div></div>
-      <div class="small muted" style="margin:12px 0 4px">En yüksek puanlı AL'lar · ${trDate(S.data_date)}</div>
-      <table class="mini">${al.map(x => `<tr><td><a href="sinyal.html#sinyaller">${x.ticker}</a></td><td class="n">${x.name}</td><td class="r">${fmt(x.close, 2)}</td><td>${pct(x.change_pct, 2)}</td></tr>`).join("")}</table>
-      ${S.regime?.blocking ? `<p class="small muted" style="margin:10px 0 0">⏸ Reel faiz yüksek olduğu için model portföy şu an yeni hisse almıyor.</p>` : ""}`;
+    const m = modelStatus(S, L);
+    $("#asof").textContent = `${trDate(S.data_date)} kapanışı`;
+    $("#livetxt").textContent = shortDay(S.data_date).toLocaleUpperCase("tr-TR");
+    $("#s-title").textContent = m.title; $("#s-why").textContent = m.why;
+    if (isLate(S.data_date)) { $("#s-late").hidden = false; $("#s-late").textContent = "Bugünkü güncelleme gecikti; sinyaller önceki günlerden kalma olabilir."; }
+    const st = S.signals.filter(x => x.strong).sort((a, b) => b.score - a.score);
+    $("#s-count").textContent = `${S.counts.AL} AL · ${S.counts.TUT} TUT · ${S.counts.SAT} SAT`;
+    $("#strong").innerHTML = st.slice(0, 6).map(x => `<tr><td><a href="sinyal.html#${x.ticker}">${x.ticker}</a></td><td class="n">${esc(x.name)}</td><td class="r">${fmt(x.close, 2)}</td><td>${pct(x.change_pct, 1)}</td></tr>`).join("")
+      || `<tr><td class="n" style="width:auto;text-align:left">Bugün güçlü AL veren hisse yok.</td></tr>`;
+  } else $("#s-title").textContent = "Sinyal verisi yüklenemedi";
+  if (L?.points?.length) {
+    const a = L.points[0], z = L.points.at(-1);
+    $("#s-live").innerHTML = `<div><span>Model portföy</span><b>${pct((z.value / a.value - 1) * 100, 1)}</b></div><div><span>BIST30</span><b>${pct((z.bench / a.bench - 1) * 100, 1)}</b></div><p class="muted small note">${trDate(a.date)}'dan beri, sanal para${L.events?.length ? "" : " · henüz alım yok, getiri faizden"}</p>`;
   }
-  // Takvim
+  if (M) $("#mk").innerHTML = HOME.map(s => mkFind(M, s)).filter(Boolean).map(it =>
+    `<tr><td style="width:auto"><a href="piyasalar.html#${encodeURIComponent(it.sym)}">${it.name}</a></td><td class="r" style="width:120px">${mkVal(it)}</td><td>${mkChg(it, it.chg)}</td></tr>`).join("");
   if (C) {
-    const today = new Date().toISOString().slice(0, 10);
-    const up = C.events.filter(e => e.date >= today && e.kind !== "kap").slice(0, 6);
-    $("#upcoming").innerHTML = up.map(e => `<li><span class="d">${shortDay(e.date)}</span><span><b>${e.ticker ? e.ticker + " · " : ""}${e.title}</b> <span class="muted">${e.detail}</span></span></li>`).join("") || "<li>Yakın tarihte kayıt yok.</li>";
-    const kap = C.events.filter(e => e.kind === "kap" && e.date < today || e.kind === "kap" && e.date === today).slice(-7).reverse();
-    $("#kapnews").innerHTML = kap.map(e => `<li><span class="d">${shortDay(e.date)}</span><span><b>${e.ticker}</b> · ${e.title}: <a href="${e.url}" target="_blank" rel="noopener">${e.detail}</a></span></li>`).join("") || "<li>Kayıt yok.</li>";
+    const today = new Date().toISOString().slice(0, 10);   // tek tek bilanço son günleri Takvim sayfasında
+    $("#upcoming").innerHTML = C.events.filter(e => e.date >= today && !e.ticker && e.kind !== "kap").slice(0, 3)
+      .map(e => `<li><span class="d">${shortDay(e.date)}</span><span><b>${e.title}</b> <span class="muted">${e.detail}</span></span></li>`).join("") || "<li>Yakın tarihte kayıt yok.</li>";
   }
-  reveal();
 })();
 </script>
 </body>

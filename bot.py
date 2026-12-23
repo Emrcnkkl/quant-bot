@@ -560,13 +560,19 @@ def data_quality(data: dict, tickers: list[str], bench: pd.DataFrame, usdtry, de
     warns = []
     newest = max(data[t].index[-1] for t in tickers if t in data)
     missing = [t for t in tickers if t not in data or data[t].index[-1] < newest]
-    if missing:
-        warns.append(f"Son gün ({newest.date()}) verisi eksik: {', '.join(missing)}")
+    # Resmî bültende de olmayan hisse o gün işlem görmemiştir (ör. işlem sırası kapalı): veri hatası değil, bilgi notu
+    bulletin = LAST_BULLETINS.get(newest)
+    halted = [t for t in missing if bulletin is not None and t not in bulletin.index]
+    lost = [t for t in missing if t not in halted]
+    if lost:
+        warns.append(f"Son gün ({newest.date()}) verisi eksik: {', '.join(lost)}")
     jumps = [f"{t} %{r * 100:+.0f}" for t in tickers if t in data and len(data[t]) > 1
              for r in [data[t]["Close"].iloc[-1] / data[t]["Close"].iloc[-2] - 1] if abs(r) > 0.21]
     if jumps:
         warns.append("Günlük fiyat sınırını aşan hareket (veri hatası olabilir): " + ", ".join(jumps))
     notes = []   # bilgi notları: kayda yazılır, Telegram'a gönderilmez
+    if halted:
+        notes.append(f"Son gün işlem görmeyen hisse: {', '.join(halted)}")
     patched = sorted(PATCHED & (set(tickers) | {BENCHMARK}))
     if patched:
         notes.append(f"Son gün kapanışı Yahoo'da eksikti, saatlik veriden tamamlandı ({len(patched)} seri): "
@@ -775,6 +781,26 @@ def official_fill(data: dict[str, pd.DataFrame], days: int = 6, bulletins: dict 
                     PATCHED.discard(t)
                     OFFICIAL.add(t)
     return {"bulletins": [str(d.date()) for d in sorted(bulletins)]}
+
+
+SESSION_DONE = (18, 30)   # TR saati: kapanış seansı (18:10) + Yahoo gecikmesi; bundan önce bugünün mumu yarımdır
+
+
+def last_complete_day(now: pd.Timestamp | None = None) -> pd.Timestamp:
+    """Kapanışı kesinleşmiş son takvim günü: 18:30'dan (TR) önce dün, sonra bugün."""
+    now = pd.Timestamp.now(tz="Europe/Istanbul").tz_localize(None) if now is None else now
+    day = now.normalize()
+    return day if (now.hour, now.minute) >= SESSION_DONE else day - pd.Timedelta(days=1)
+
+
+def drop_unfinished(data: dict[str, pd.DataFrame], now: pd.Timestamp | None = None) -> dict[str, pd.DataFrame]:
+    """Seans sürerken Yahoo bugünün YARIM mumunu da verir. GitHub görevi gecikip gündüz çalışırsa bu mum
+    kapanış sanılıyordu (Kasım–Aralık 2026'da 5 gün) ve akşamki gerçek çalıştırma atlanıyordu. Yarım mum atılır."""
+    limit = last_complete_day(now)
+    n = sum(1 for df in data.values() if len(df) and df.index[-1] > limit)
+    if n:
+        print(f"  · Seans bitmedi: {n} serinin bugünkü yarım mumu kullanılmadı (son tam gün en geç {limit.date()})")
+    return {t: df[df.index <= limit] for t, df in data.items()}
 
 
 def isy_prices(t: str, start: pd.Timestamp, end: pd.Timestamp) -> pd.DataFrame | None:
@@ -1653,7 +1679,7 @@ def run(demo: bool, telegram_test: bool = False) -> None:
     else:
         universe = sorted(set(tickers) | set(load_candidates()))
         print(f"  {len(universe)} hisse + endeks indiriliyor (2004'ten beri)...")
-        data = fetch_real(universe + [BENCHMARK], verbose=False)
+        data = drop_unfinished(fetch_real(universe + [BENCHMARK], verbose=False))
         try:
             official_fill(data)       # son günler: Borsa İstanbul resmî bülteni (tamamla + kontrol et)
             isy_fill(data)            # bülten yoksa yedek: İş Yatırım
@@ -2006,7 +2032,7 @@ def run(demo: bool, telegram_test: bool = False) -> None:
     if not demo:
         history = [h for h in history if h.get("date") != meta["data_date"]]
         history.append({"date": meta["data_date"],
-                        "signals": {s["ticker"]: [s["signal"], s["score"], s["close"]] for s in signals}})
+                        "signals": {s["ticker"]: [s["signal"], s["score"], s["close"], int(s["strong"])] for s in signals}})
         write("history.json", history[-500:])
 
     print(f"\nTamam: {counts['AL']} AL, {counts['TUT']} TUT, {counts['SAT']} SAT  "

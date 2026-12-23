@@ -1,10 +1,10 @@
 // Ortak yardımcılar ve site çerçevesi (menü, altbilgi, belirme efekti) — tüm sayfalar
 // Sitenin adı yalnızca burada (ve sayfa <title> etiketlerinde) geçer.
 const SITE = {name: ["piyasa", "m"], tg: "https://t.me/+T8qnrNlgQIwzNTJk"};
-// 4. alan: "alt" → masaüstü üst menüde gösterilmez (alt bilgide ve mobil menüde görünür); "vurgu" → çerçeveli, öne çıkan sekme
-const NAV = [["index.html", "Ana sayfa", "home"], ["piyasalar.html", "Piyasalar", "piyasalar"], ["ekonomi.html", "Ekonomi", "ekonomi"],
-             ["haberler.html", "Haberler", "haberler"], ["takvim.html", "Takvim", "takvim"],
-             ["sinyal.html", "BIST100 Sinyal", "sinyal", "vurgu"], ["https://emrcnkkl.github.io/spl-calisma/", "SPL Hazırlık", "spl", "vurgu"], ["sozluk.html", "Sözlük", "sozluk"], ["iletisim.html", "İletişim", "iletisim"]];
+// 4. alan: "alt" → üst menüde gösterilmez, yalnızca alt bilgide (o sayfadayken menüde de görünür); "vurgu" → çerçeveli sekme
+const NAV = [["index.html", "Ana sayfa", "home"], ["sinyal.html", "Sinyaller", "sinyal"], ["piyasalar.html", "Piyasalar", "piyasalar"],
+             ["takvim.html", "Takvim", "takvim"], ["ekonomi.html", "Ekonomi", "ekonomi", "alt"], ["haberler.html", "Haberler", "haberler", "alt"],
+             ["sozluk.html", "Sözlük", "sozluk", "alt"], ["https://emrcnkkl.github.io/spl-calisma/", "SPL Hazırlık", "spl", "alt"], ["iletisim.html", "İletişim", "iletisim", "alt"]];
 const $ = s => document.querySelector(s);
 const fmt = (x, d = 2) => x == null ? "–" : Number(x).toLocaleString("tr-TR", {minimumFractionDigits: d, maximumFractionDigits: d});
 const pct = (x, d = 1) => x == null ? "–" : `<span class="${x > 0 ? "pos" : x < 0 ? "neg" : ""}">${x > 0 ? "+" : ""}${fmt(x, d)}%</span>`;
@@ -15,15 +15,25 @@ const MONTHS = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağu
 const monthName = ym => { const [y, m] = ym.split("-"); return `${MONTHS[+m - 1]} ${y}`; };
 const trDate = iso => new Date(iso + "T00:00:00").toLocaleDateString("tr-TR", {day: "numeric", month: "long", year: "numeric"});
 const START = 100000;
-// Bot hafta içi 18:40'ta (TR) çalışır: bir sonraki güncellemenin zamanı (resmi tatiller hesaba katılmaz)
-function nextUpdate() {
-  const trNow = new Date(Date.now() + 3 * 3600e3), d = new Date(trNow);   // UTC alanlarında TR saati
-  d.setUTCHours(18, 40, 0, 0);
-  if (trNow >= d) d.setUTCDate(d.getUTCDate() + 1);
-  while (d.getUTCDay() === 0 || d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() + 1);
-  const days = Math.round((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - Date.UTC(trNow.getUTCFullYear(), trNow.getUTCMonth(), trNow.getUTCDate())) / 864e5);
-  const day = days === 0 ? "bugün" : days === 1 ? "yarın" : d.toLocaleDateString("tr-TR", {weekday: "long", timeZone: "UTC"});
-  return `${day} 18:40`;
+// Yayında olması gereken son veri günü: 18:30'dan (TR) önce bir önceki iş günü (resmî tatiller hesaba katılmaz)
+function expectedDay() {
+  const d = new Date(Date.now() + 3 * 3600e3);   // UTC alanlarında TR saati
+  if (d.getUTCHours() * 60 + d.getUTCMinutes() < 18 * 60 + 30) d.setUTCDate(d.getUTCDate() - 1);
+  while (d.getUTCDay() === 0 || d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
+}
+// Akşam çalıştırması birkaç saat gecikebilir; ertesi sabah 09:30'da hâlâ yoksa veri gecikmiştir
+function isLate(dataDate) {
+  const t = new Date(Date.now() + 3 * 3600e3), m = t.getUTCHours() * 60 + t.getUTCMinutes();
+  return dataDate < expectedDay() && m >= 570 && m < 1110;
+}
+// Modelin bugünkü durumu, tek cümle (ana sayfa ve Sinyaller sayfası aynı metni kullanır)
+function modelStatus(S, L) {
+  const n = L?.holdings?.length || 0, r = S.regime || {};
+  const title = n ? `Model ${n} hisse tutuyor` : r.blocking ? "Model şu an hisse almıyor" : "Model fırsat bekliyor";
+  const why = r.blocking ? `Reel faiz %${fmt(r.real_rate, 1)}, sınır %${fmt(r.filter_max, 0)}. Bu sınırın üstünde yeni alım yapılmaz, para faizde bekler.`
+    : `Reel faiz %${fmt(r.real_rate, 1)}, sınırın altında. Güçlü AL veren hisseler ertesi sabah açılışta alınır.`;
+  return {title, why, on: !r.blocking};
 }
 // Hisse simgesi: koda göre sabit bir renk tonu
 const hue = t => [...t].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
@@ -40,15 +50,15 @@ function chrome(active) {
   const brand = `<span class="wm">${SITE.name[0]}<span class="gtext">${SITE.name[1]}</span></span>`;
   document.body.dataset.page = active;
   const link = ([h, t, k, f]) => `<a href="${h}" class="${[k === active ? "on" : "", f === "vurgu" ? "hl" : ""].join(" ").trim()}"${k === active ? ' aria-current="page"' : ""}${/^https?:/.test(h) ? ' target="_blank" rel="noopener"' : ""}>${t}</a>`;
-  const top = NAV.filter(x => x[3] !== "alt" || x[2] === active).map(link).join(""), links = NAV.map(link).join("");
+  const top = NAV.filter(x => x[3] !== "alt" || x[2] === active).map(link).join("");
   $("#top").innerHTML = `<div class="wrap">
     <a class="brand" href="index.html"><span class="mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5Z" fill="#3b82f6"/><path d="m2 12 10 5 10-5" stroke="#3b82f6" stroke-width="2" stroke-linejoin="round" opacity=".7"/><path d="m2 16 10 5 10-5" stroke="#10b981" stroke-width="2" stroke-linejoin="round"/></svg></span>${brand}</a>
     <div class="links">${top}</div>
-    <span class="live" title="Piyasa verisi gün içinde yarım saatte bir, sinyaller her iş günü 18:40'ta güncellenir"><span class="dot"></span><span class="t" id="livetxt">GÜNCEL</span></span>
+    <span class="live" title="Piyasa verisi gün içinde yarım saatte bir, sinyaller her iş günü kapanıştan sonra güncellenir"><span class="dot"></span><span class="t" id="livetxt">GÜNCEL</span></span>
     <button class="help th" id="themebtn" type="button" title="Koyu / açık tema" aria-label="Koyu ya da açık temaya geç"></button>
     <a class="help" href="sinyal.html#sss" title="Sık sorulan sorular">?</a>
   </div>
-  <div class="mnav">${links}</div>`;
+  <div class="mnav">${top}</div>`;
   $("#top .mnav a.on")?.scrollIntoView({block: "nearest", inline: "center"});
   themeIcon(); $("#themebtn").onclick = () => {
     const next = isDark() ? "light" : "dark";
