@@ -837,12 +837,12 @@
    "eps": 8.1,
    "book": 144.955,
    "currency": "TRY",
-   "div_yield": 9.74,
+   "div_yield": 10.31,
    "roe": 0.038829997,
-   "mcap": 22359660544,
+   "mcap": 20476354560,
    "sector": "Consumer Defensive",
    "industry": "Confectioners",
-   "fetched": "2026-12-15",
+   "fetched": "2026-12-23",
    "net_ttm": 2810061321.0,
    "equity": 53528264000.0,
    "capital": 369276000.0,
@@ -1092,15 +1092,15 @@
    "net_dq": -1227775000.0
   },
   "CIMSA": {
-   "eps": 4.92,
+   "eps": 4.95,
    "book": 43.108,
    "currency": "TRY",
-   "div_yield": 1.82,
+   "div_yield": 1.86,
    "roe": 0.10467,
-   "mcap": 38164058112,
+   "mcap": 36291788800,
    "sector": "Basic Materials",
    "industry": "Building Materials",
-   "fetched": "2026-12-16",
+   "fetched": "2026-12-23",
    "net_ttm": 4708804456.0,
    "equity": 40762920000.0,
    "capital": 945591000.0,
@@ -1965,12 +1965,12 @@
    "eps": 3.35,
    "book": 4.735,
    "currency": "TRY",
-   "div_yield": 0.87,
+   "div_yield": 1.12,
    "roe": 1.4139,
-   "mcap": 82600001536,
+   "mcap": 73500000256,
    "sector": "Financial Services",
    "industry": "Credit Services",
-   "fetched": "2026-12-16",
+   "fetched": "2026-12-23",
    "net_dq": null
   },
   "KUYAS": {
@@ -2343,5 +2343,5 @@
    "net_dq": -280790279.0
   }
  },
- "updated": "2026-12-22"
+ "updated": "2026-12-23"
 }
