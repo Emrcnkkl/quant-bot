@@ -225,11 +225,17 @@
    "value": 104477.97,
    "bench": 99831.91,
    "stock_pct": 0.0
+  },
+  {
+   "date": "2026-12-31",
+   "value": 104566.02,
+   "bench": 102082.27,
+   "stock_pct": 0.0
   }
  ],
  "events": [],
  "holdings": [],
- "updated": "2026-12-30",
+ "updated": "2026-12-31",
  "notes": [
   {
    "date": "2026-11-10",
